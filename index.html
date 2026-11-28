@@ -164,6 +164,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 @media(max-width:600px){.pagina-venda-moderna{gap:8px}.venda-topo-rapido{padding:11px 13px;border-radius:11px}.venda-topo-rapido h2{font-size:20px}.venda-topo-rapido p{font-size:11px}.venda-total-destaque{min-width:105px;padding:6px 9px}.venda-total-destaque strong{font-size:18px}.venda-card-produto,.venda-card-final{padding:11px}.venda-card-titulo{margin-bottom:5px}.venda-card-titulo h3{font-size:16px}.venda-card-titulo small{font-size:11px}.atalho-venda{display:none}.pagina-venda-moderna #carrinho{max-height:190px}.pagina-venda-moderna .acoes-barra-venda{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;padding:7px;background:rgba(255,255,255,.98);border-top:1px solid #dbe3ea;box-shadow:0 -6px 18px rgba(15,23,42,.16);display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:5px}.pagina-venda-moderna .acoes-barra-venda button{min-height:48px;padding:7px 4px;font-size:12px}.pagina-venda-moderna{padding-bottom:78px}}
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
 <body>
 
@@ -175,6 +176,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 <nav>
   <button onclick="mostrar('inicio')">Início</button>
   <button onclick="mostrar('produtos')">Produtos</button>
+  <button onclick="mostrar('compras')">🛒 Compras</button>
   <button onclick="mostrar('venda')">Nova Venda</button>
   <button class="nav-vendas" onclick="mostrar('vendas')">🧾 Vendas <span id="badgeVendas">0</span></button>
   <button onclick="mostrar('estoque')">Estoque</button>
@@ -243,6 +245,39 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
         <tbody id="tabelaProdutos"></tbody>
       </table>
     </div>
+  </div>
+</section>
+
+
+<section id="compras" class="pagina oculto">
+  <div class="card">
+    <h2>🛒 Lista de Compras</h2>
+    <p>Selecione produtos cadastrados ou cadastre novos produtos. Os novos produtos entram imediatamente no cadastro geral, com estoque zero.</p>
+    <div class="grid">
+      <div><label>Produto já cadastrado</label><select id="compraProdutoExistente"><option value="">Selecione um produto</option></select></div>
+      <div><label>Quantidade desejada</label><input id="compraQtdExistente" type="number" min="1" step="1" value="1"></div>
+      <div><label>Custo previsto (opcional)</label><input id="compraCustoExistente" type="number" min="0" step="0.01" placeholder="0,00"></div>
+    </div>
+    <div class="acoes"><button onclick="adicionarProdutoExistenteCompra()">＋ Adicionar à lista</button></div>
+  </div>
+  <div class="card">
+    <h3>Cadastrar produto novo e adicionar à lista</h3>
+    <div class="grid">
+      <div><label>Nome do produto</label><input id="compraNovoNome" placeholder="Nome do produto"></div>
+      <div><label>Código de barras (opcional)</label><input id="compraNovoCodigo" inputmode="numeric" placeholder="Se deixar vazio, será gerado um código interno"></div>
+      <div><label>Preço de venda (opcional)</label><input id="compraNovoPreco" type="number" min="0" step="0.01" placeholder="0,00"></div>
+      <div><label>Custo previsto (opcional)</label><input id="compraNovoCusto" type="number" min="0" step="0.01" placeholder="0,00"></div>
+      <div><label>Quantidade para comprar</label><input id="compraNovoQtd" type="number" min="1" step="1" value="1"></div>
+    </div>
+    <div class="acoes"><button onclick="cadastrarNovoProdutoDaCompra()">Cadastrar produto e adicionar</button></div>
+    <p class="pequeno">O produto será salvo no cadastro geral imediatamente. O estoque permanecerá zerado até registrar o recebimento.</p>
+  </div>
+  <div class="card">
+    <h3>Produtos da lista</h3>
+    <div id="comprasResumo" class="aviso">Nenhum item na lista.</div>
+    <div class="acoes"><button class="secundario" onclick="imprimirEtiquetasCompras()">🖨️ Imprimir lista e códigos</button></div>
+    <div class="tabela-scroll"><table><thead><tr><th>Produto</th><th>Quantidade</th><th>Custo previsto</th><th>Código</th><th>Ações</th></tr></thead><tbody id="tabelaCompras"><tr><td colspan="5" class="vazio">Lista vazia.</td></tr></tbody></table></div>
+    <div class="acoes"><button onclick="registrarRecebimentoCompras()">✓ Registrar recebimento e atualizar estoque</button><button class="secundario" onclick="limparListaCompras()">Limpar lista</button></div>
   </div>
 </section>
 
@@ -521,6 +556,7 @@ const DADOS_INICIAIS_IMPORTADOS = {"produtos":[{"id":1789590494039,"nome":"BATAT
 
 let produtos=[];
 let vendas=[];
+let compras=[];
 let carrinhoVenda=[];
 let carregando=false;
 
@@ -600,7 +636,7 @@ function mostrarMensagem(texto,tipo='sucesso',duracao=6000){
   },duracao);
 }
 function salvarDados(){
-  const pacote=JSON.stringify({produtos,vendas});
+  const pacote=JSON.stringify({produtos,vendas,compras});
   localStorage.setItem(CHAVE_DADOS,pacote);
   _assinaturaDados=pacote;
   // O armazenamento local continua sendo imediato. O Firebase é atualizado em segundo plano.
@@ -613,11 +649,13 @@ function carregarDados(silencioso=false){
       const dados=JSON.parse(bruto);
       produtos=Array.isArray(dados.produtos)?dados.produtos:[];
       vendas=Array.isArray(dados.vendas)?dados.vendas:[];
+      compras=Array.isArray(dados.compras)?dados.compras:[];
     }else{
       produtos=Array.isArray(DADOS_INICIAIS_IMPORTADOS.produtos)
         ? JSON.parse(JSON.stringify(DADOS_INICIAIS_IMPORTADOS.produtos)) : [];
       vendas=Array.isArray(DADOS_INICIAIS_IMPORTADOS.vendas)
         ? JSON.parse(JSON.stringify(DADOS_INICIAIS_IMPORTADOS.vendas)) : [];
+      compras=[];
       salvarDados();
     }
     const status=document.getElementById('statusConexao');
@@ -850,7 +888,8 @@ function buscarProdutoPorCodigoBarras(){
     return;
   }
   emitirBipe('leitura');
-  if(selecionarProdutoVenda(p)) adicionarAoCarrinho();
+  if(!selecionarProdutoVenda(p)) return;
+  adicionarAoCarrinho();
 }
 
 async function abrirLeitorCodigoBarras(modo='venda'){
@@ -1069,24 +1108,6 @@ function removerDoCarrinho(id){
   renderizarCarrinho();
 }
 
-function alterarPrecoCarrinho(id){
-  const item=carrinhoVenda.find(x=>String(x.id)===String(id));
-  if(!item) return;
-
-  const informado=prompt('Informe o novo preço para "'+item.nome+'" (R$):',numero(item.preco).toFixed(2).replace('.',','));
-  if(informado===null) return;
-
-  const novoPreco=numero(String(informado).trim().replace(',','.'));
-  if(!Number.isFinite(novoPreco) || novoPreco<0){
-    mostrarMensagem('Informe um preço válido, igual ou maior que zero.','erro');
-    return;
-  }
-
-  item.preco=novoPreco;
-  renderizarCarrinho();
-  mostrarMensagem('✓ Preço do item atualizado nesta venda.','sucesso',1800);
-}
-
 function alterarQuantidadeCarrinho(id,qtd){
   const item=carrinhoVenda.find(x=>String(x.id)===String(id));
   const p=produtos.find(x=>String(x.id)===String(id));
@@ -1162,9 +1183,7 @@ function renderizarCarrinho(){
   }else{
     el.innerHTML=carrinhoVenda.map(x=>`
       <div class="linha-carrinho">
-        <div><b>${esc(x.nome)}</b><br>${moeda(x.preco)}
-          <br><button type="button" class="secundario" onclick="alterarPrecoCarrinho('${esc(x.id)}')">✏️ Alterar preço</button>
-        </div>
+        <div><b>${esc(x.nome)}</b><br>${moeda(x.preco)}</div>
         <input type="number" min="1" value="${x.quantidade}"
           onchange="alterarQuantidadeCarrinho('${esc(x.id)}',this.value)">
         <div>${moeda(x.preco*x.quantidade)}</div>
@@ -1275,7 +1294,7 @@ function excluirVenda(){
 
 function baixarBackup(){
   try{
-    const pacote={produtos:JSON.parse(JSON.stringify(produtos)),vendas:JSON.parse(JSON.stringify(vendas)),data:new Date().toISOString(),versao:'Sistema de Vendas V2'};
+    const pacote={produtos:JSON.parse(JSON.stringify(produtos)),vendas:JSON.parse(JSON.stringify(vendas)),compras:JSON.parse(JSON.stringify(compras)),data:new Date().toISOString(),versao:'Sistema de Vendas V2'};
     const blob=new Blob([JSON.stringify(pacote,null,2)],{type:'application/json;charset=utf-8'});
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
@@ -1302,6 +1321,7 @@ function restaurarBackupArquivo(event){
       if(!confirm('Restaurar este backup? Os dados atuais deste navegador serão substituídos.')) return;
       produtos=JSON.parse(JSON.stringify(dados.produtos));
       vendas=JSON.parse(JSON.stringify(dados.vendas));
+      compras=Array.isArray(dados.compras)?JSON.parse(JSON.stringify(dados.compras)):[];
       carrinhoVenda=[];
       salvarDados();
       renderizarTudo();
@@ -1344,6 +1364,75 @@ function apagarTodosOsDados(){
   mostrarMensagem('Todos os dados foram apagados deste aparelho.','sucesso');
 }
 
+
+/* COMPRAS */
+function calcularDigitoEAN13(base12){
+  let soma=0; for(let i=0;i<12;i++) soma+=Number(base12[i])*(i%2===0?1:3);
+  return String((10-(soma%10))%10);
+}
+function gerarCodigoInterno(){
+  let n=Number(localStorage.getItem('sistema_vendas_contador_codigo_interno')||0), codigo='';
+  do { n++; const base='20'+String(n).padStart(10,'0').slice(-10); codigo=base+calcularDigitoEAN13(base); }
+  while(produtos.some(p=>String(p.codigoBarras||p.codigo||p.ean||'')===codigo));
+  localStorage.setItem('sistema_vendas_contador_codigo_interno',String(n)); return codigo;
+}
+function atualizarSelectCompras(){
+  const s=document.getElementById('compraProdutoExistente'); if(!s)return; const atual=s.value;
+  s.innerHTML='<option value="">Selecione um produto</option>'+produtos.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
+  if(produtos.some(p=>String(p.id)===atual))s.value=atual;
+}
+function adicionarProdutoExistenteCompra(){
+  const p=produtos.find(x=>String(x.id)===String(document.getElementById('compraProdutoExistente').value));
+  const qtd=Math.max(1,Math.trunc(numero(document.getElementById('compraQtdExistente').value)));
+  if(!p){mostrarMensagem('Selecione um produto cadastrado.','erro');return;}
+  const custo=numero(document.getElementById('compraCustoExistente').value)||numero(p.personalizado);
+  const item=compras.find(x=>String(x.produtoId)===String(p.id));
+  if(item){item.quantidade+=qtd;item.custoPrevisto=custo;}else compras.push({produtoId:p.id,quantidade:qtd,custoPrevisto:custo});
+  salvarDados();renderizarCompras();mostrarMensagem('Produto adicionado à lista.');
+}
+function cadastrarNovoProdutoDaCompra(){
+  const nome=document.getElementById('compraNovoNome').value.trim();
+  if(!nome){mostrarMensagem('Informe o nome do produto.','erro');return;}
+  const informado=String(document.getElementById('compraNovoCodigo').value||'').replace(/\D/g,'');
+  if(informado&&produtos.some(p=>String(p.codigoBarras||p.codigo||p.ean||'')===informado)){mostrarMensagem('Este código já está cadastrado.','erro');return;}
+  const custo=numero(document.getElementById('compraNovoCusto').value), codigo=informado||gerarCodigoInterno();
+  const p={id:novoId(),nome,codigoBarras:codigo,preco:Number(numero(document.getElementById('compraNovoPreco').value).toFixed(2)),personalizado:Number(custo.toFixed(2)),estoque_inteiro:0,'mínimo':0,codigoInterno:!informado};
+  produtos.push(p); compras.push({produtoId:p.id,quantidade:Math.max(1,Math.trunc(numero(document.getElementById('compraNovoQtd').value))),custoPrevisto:custo});
+  salvarDados();renderizarTudo();renderizarCompras();
+  ['compraNovoNome','compraNovoCodigo','compraNovoPreco','compraNovoCusto'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('compraNovoQtd').value='1';
+  mostrarMensagem('✓ Produto cadastrado no sistema e adicionado à lista. Código: '+esc(codigo));
+}
+function renderizarCompras(){
+  const tbody=document.getElementById('tabelaCompras');if(!tbody)return; atualizarSelectCompras();
+  if(!compras.length){tbody.innerHTML='<tr><td colspan="5" class="vazio">Lista vazia.</td></tr>';document.getElementById('comprasResumo').textContent='Nenhum item na lista.';return;}
+  let total=0;
+  tbody.innerHTML=compras.map((it,i)=>{const p=produtos.find(x=>String(x.id)===String(it.produtoId));if(!p)return '';
+    total+=numero(it.quantidade)*numero(it.custoPrevisto);return `<tr><td>${esc(p.nome)}</td><td>${numero(it.quantidade)}</td><td>${moeda(it.custoPrevisto)}</td><td>${esc(p.codigoBarras||p.codigo||p.ean||'—')}</td><td><button class="excluir" onclick="removerItemCompra(${i})">Remover</button></td></tr>`;
+  }).join('');
+  document.getElementById('comprasResumo').textContent=compras.length+' item(ns) • Custo previsto: '+moeda(total);
+}
+function removerItemCompra(i){compras.splice(i,1);salvarDados();renderizarCompras();}
+function limparListaCompras(){if(!compras.length)return;if(!confirm('Limpar a lista? Os produtos cadastrados serão mantidos.'))return;compras=[];salvarDados();renderizarCompras();}
+function registrarRecebimentoCompras(){
+  if(!compras.length){mostrarMensagem('Lista vazia.','erro');return;}
+  if(!confirm('Confirmar recebimento e somar as quantidades ao estoque?'))return;
+  compras.forEach(it=>{const p=produtos.find(x=>String(x.id)===String(it.produtoId));if(p)p.estoque_inteiro=Math.max(0,Math.trunc(numero(p.estoque_inteiro)))+Math.max(0,Math.trunc(numero(it.quantidade)));});
+  compras=[];salvarDados();renderizarTudo();renderizarCompras();mostrarMensagem('Recebimento registrado e estoque atualizado.');
+}
+function imprimirEtiquetasCompras(){
+  if(!compras.length){mostrarMensagem('Lista vazia.','erro');return;}
+  const win=window.open('','_blank','width=900,height=700');if(!win){alert('Permita pop-ups para imprimir.');return;}
+  const itens=compras.map(it=>{const p=produtos.find(x=>String(x.id)===String(it.produtoId));if(!p)return '';
+    let cod=p.codigoBarras||p.codigo||p.ean;if(!cod){cod=gerarCodigoInterno();p.codigoBarras=cod;p.codigoInterno=true;}
+    return `<article><b>${esc(p.nome)}</b><svg class="barcode" data-code="${esc(cod)}"></svg><small>${esc(cod)} • Qtd.: ${numero(it.quantidade)}</small></article>`;
+  }).join('');
+  const lista=compras.map(it=>{const p=produtos.find(x=>String(x.id)===String(it.produtoId));return p?`<tr><td>${esc(p.nome)}</td><td>${numero(it.quantidade)}</td><td>${moeda(it.custoPrevisto)}</td></tr>`:''}).join('');
+  salvarDados();
+  win.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Lista de compras</title><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><style>body{font-family:Arial;margin:16px}table{width:100%;border-collapse:collapse;margin-bottom:20px}td,th{border:1px solid #aaa;padding:6px;text-align:left}.etiquetas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}article{border:1px dashed #888;padding:8px;text-align:center;break-inside:avoid}article b,article small{display:block}svg{max-width:100%;height:48px}@media print{button{display:none}}</style></head><body><h2>Lista de compras</h2><table><thead><tr><th>Produto</th><th>Quantidade</th><th>Custo previsto</th></tr></thead><tbody>${lista}</tbody></table><h2>Etiquetas com códigos de barras</h2><div class="etiquetas">${itens}</div><script>window.onload=()=>{if(window.JsBarcode)document.querySelectorAll('svg.barcode').forEach(s=>JsBarcode(s,s.dataset.code,{format:s.dataset.code.length===13?'EAN13':s.dataset.code.length===8?'EAN8':s.dataset.code.length===12?'UPC':'CODE128',displayValue:false,margin:2,height:42}));setTimeout(()=>window.print(),600)};<\/script></body></html>`);
+  win.document.close();
+}
+
 /* =========================================================
    TELAS E RELATÓRIOS
    ========================================================= */
@@ -1353,6 +1442,7 @@ function mostrar(id){
   if(pagina) pagina.classList.remove('oculto');
 
   if(id==='vendas') renderizarVendas();
+  if(id==='compras') renderizarCompras();
   if(id==='estoque') renderizarEstoque();
   if(id==='relatorios') renderizarRelatorio();
 }
@@ -1536,6 +1626,7 @@ function renderizarTudo(){
   renderizarVendas();
   renderizarEstoque();
   renderizarRelatorio();
+  renderizarCompras();
 }
 
 function imprimirCupomUltimaVenda(){
@@ -1618,7 +1709,8 @@ async function firebaseSincronizarDados(){
     data:new Date().toISOString(),
     origem:'sistema-vendas',
     produtos:JSON.parse(JSON.stringify(produtos)),
-    vendas:JSON.parse(JSON.stringify(vendas))
+    vendas:JSON.parse(JSON.stringify(vendas)),
+    compras:JSON.parse(JSON.stringify(compras))
   };
   await set(ref(window.firebaseDB,FIREBASE_CAMINHO),pacote);
   window._firebaseUltimaSincronizacao=pacote.data;
@@ -1634,12 +1726,14 @@ async function firebaseCarregarDados(){
     const v=snap.val()||{};
     const produtosCloud=Array.isArray(v.produtos)?v.produtos:[];
     const vendasCloud=Array.isArray(v.vendas)?v.vendas:[];
-    if(produtosCloud.length || vendasCloud.length) {
+    const comprasCloud=Array.isArray(v.compras)?v.compras:[];
+    if(produtosCloud.length || vendasCloud.length || comprasCloud.length) {
       window._firebaseCarregando=true;
       produtos=JSON.parse(JSON.stringify(produtosCloud));
       vendas=JSON.parse(JSON.stringify(vendasCloud));
+      compras=JSON.parse(JSON.stringify(comprasCloud));
       carrinhoVenda=[];
-      const pacote=JSON.stringify({produtos,vendas});
+      const pacote=JSON.stringify({produtos,vendas,compras});
       localStorage.setItem(CHAVE_DADOS,pacote);
       _assinaturaDados=pacote;
       window._firebaseCarregando=false;
