@@ -163,6 +163,39 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 @media(max-width:900px){.pagina-venda-moderna{grid-template-columns:1fr}.venda-card-final{position:static}.pagina-venda-moderna .venda-topo-rapido{grid-column:1}.pagina-venda-moderna #carrinho{max-height:230px}}
 @media(max-width:600px){.pagina-venda-moderna{gap:8px}.venda-topo-rapido{padding:11px 13px;border-radius:11px}.venda-topo-rapido h2{font-size:20px}.venda-topo-rapido p{font-size:11px}.venda-total-destaque{min-width:105px;padding:6px 9px}.venda-total-destaque strong{font-size:18px}.venda-card-produto,.venda-card-final{padding:11px}.venda-card-titulo{margin-bottom:5px}.venda-card-titulo h3{font-size:16px}.venda-card-titulo small{font-size:11px}.atalho-venda{display:none}.pagina-venda-moderna #carrinho{max-height:190px}.pagina-venda-moderna .acoes-barra-venda{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;padding:7px;background:rgba(255,255,255,.98);border-top:1px solid #dbe3ea;box-shadow:0 -6px 18px rgba(15,23,42,.16);display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:5px}.pagina-venda-moderna .acoes-barra-venda button{min-height:48px;padding:7px 4px;font-size:12px}.pagina-venda-moderna{padding-bottom:78px}}
 
+
+/* Ajustes do leitor e do carrinho compacto */
+#venda .scanner-campo{width:100%;gap:7px}
+#venda .scanner-campo .campo-codigo-venda{flex:1 1 auto;min-width:0;width:100%;font-size:16px;padding:12px}
+#venda .scanner-campo .botao-camera{flex:0 0 auto}
+#venda .acoes-carrinho{display:flex;gap:8px;flex-wrap:wrap}
+#venda .acoes-carrinho button{flex:1 1 180px}
+.pagina-venda-moderna #carrinho{max-width:430px;padding:0 7px}
+.pagina-venda-moderna .linha-carrinho{grid-template-columns:minmax(0,1fr) 54px 78px 32px;gap:5px;padding:6px 2px;font-size:12px}
+.pagina-venda-moderna .linha-carrinho input{width:54px;min-width:0;padding:5px 3px;margin:0;text-align:center;font-size:12px}
+.item-carrinho-descricao{min-width:0;overflow-wrap:anywhere}
+.item-carrinho-descricao small{display:block;color:#64748b;font-size:10px;margin-top:2px}
+.item-carrinho-total{text-align:right;font-weight:700;white-space:nowrap;font-size:11px}
+.pagina-venda-moderna .linha-carrinho .excluir{min-width:30px;padding:4px;font-size:12px}
+/* Campo de código de barras: largura efetiva e sem compressão pelo botão Atualizar. */
+#venda .venda-selecao-produto{display:block!important;width:100%;min-width:0}
+#venda .venda-campos-produto{display:block!important;width:100%;min-width:0}
+#venda .scanner-campo{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:stretch;width:100%;min-width:0}
+#venda .scanner-campo .campo-codigo-venda{display:block!important;width:100%!important;min-width:240px!important;max-width:none!important;box-sizing:border-box;font-size:18px!important;letter-spacing:.4px;color:#111827!important;background:#fff!important}
+#venda .scanner-campo .campo-codigo-venda::placeholder{font-size:13px;letter-spacing:0}
+#venda .venda-atualizar-produtos{display:inline-flex;margin-top:8px}
+@media(max-width:600px){
+  #venda .scanner-campo{grid-template-columns:minmax(0,1fr) auto!important}
+  #venda .scanner-campo .campo-codigo-venda{min-width:0!important;font-size:17px!important;padding:12px 9px!important}
+  #venda .scanner-campo .botao-camera{font-size:11px;padding:9px 7px}
+}
+
+@media(max-width:600px){
+  #venda .scanner-campo .campo-codigo-venda{font-size:16px;padding:11px 8px}
+  #venda .scanner-campo .botao-camera{font-size:11px;padding:9px 7px}
+  .pagina-venda-moderna #carrinho{max-width:100%}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
@@ -296,17 +329,17 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
     <div class="grid2">
       <div>
         <label>Produto</label>
-        <div style="display:flex;gap:8px;align-items:flex-end">
-          <div style="flex:1">
+        <div class="venda-selecao-produto">
+          <div class="venda-campos-produto">
             <input id="buscaProdutoVenda" type="search" placeholder="🔎 Digite o nome do produto..." oninput="filtrarProdutosVenda()" autocomplete="off">
             <div class="scanner-campo">
-              <input id="codigoBarrasVenda" type="text" inputmode="numeric" autocomplete="off" placeholder="📦 Código de barras — leitor USB ou câmera" onkeydown="if(event.key==='Enter'){buscarProdutoPorCodigoBarras();}">
-              <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras()">📷 Ler código</button>
+              <input id="codigoBarrasVenda" class="campo-codigo-venda" type="text" inputmode="numeric" autocomplete="off" placeholder="📦 Digite ou leia o código de barras" onkeydown="if(event.key==='Enter'){buscarProdutoPorCodigoBarras();}">
+              <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras()">📷 Ler com câmera</button>
             </div>
             <select id="produtoVenda"></select>
             <div id="produtoVendaStatus" class="pequeno" style="margin-top:6px">0 produto(s).</div>
           </div>
-          <button type="button" class="secundario" onclick="atualizarProdutosVenda()">🔄 Atualizar</button>
+          <button type="button" class="secundario venda-atualizar-produtos" onclick="atualizarProdutosVenda()">🔄 Atualizar lista</button>
         </div>
       </div>
       <div>
@@ -314,8 +347,9 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
         <input id="quantidadeVenda" type="number" min="1" step="1" value="1">
       </div>
     </div>
-    <div class="acoes">
-      <button onclick="adicionarAoCarrinho()">Adicionar ao carrinho</button>
+    <div class="acoes acoes-carrinho">
+      <button type="button" onclick="adicionarAoCarrinho()">Adicionar ao carrinho</button>
+      <button type="button" class="secundario" onclick="alterarPrecoLancamento()">Alterar preço</button>
     </div>
   </div>
 
@@ -1065,65 +1099,73 @@ function adicionarAoCarrinho(){
   const id=document.getElementById('produtoVenda').value;
   const qtd=Math.max(1,Math.trunc(numero(document.getElementById('quantidadeVenda').value)));
   const p=produtos.find(x=>String(x.id)===String(id));
+  if(!p){mostrarMensagem('Selecione um produto.','erro');return;}
 
-  if(!p){
-    mostrarMensagem('Selecione um produto.','erro');
+  const quantidadeJaLancada=carrinhoVenda.filter(x=>String(x.id)===String(id)).reduce((s,x)=>s+numero(x.quantidade),0);
+  if(quantidadeJaLancada+qtd>numero(p.estoque_inteiro)){
+    mostrarMensagem('Estoque insuficiente. Disponível: '+Math.max(0,numero(p.estoque_inteiro)-quantidadeJaLancada)+'.','erro');
     return;
   }
 
-  const estoque=numero(p.estoque_inteiro);
-  const existente=carrinhoVenda.find(x=>String(x.id)===String(id));
-  const novaQtd=(existente?existente.quantidade:0)+qtd;
-
-  if(novaQtd>estoque){
-    mostrarMensagem('Estoque insuficiente. Disponível: '+estoque+'.','erro');
-    return;
-  }
-
-  if(existente){
-    existente.quantidade=novaQtd;
-  }else{
-    carrinhoVenda.push({
-      id:p.id,
-      nome:p.nome,
-      preco:numero(p.preco),
-      quantidade:qtd
-    });
-  }
-
-  // Depois de lançar o produto, limpa os campos para o próximo item.
+  // Cada lançamento permanece em uma linha independente, inclusive produtos repetidos.
+  carrinhoVenda.push({id:p.id,nome:p.nome,preco:numero(p.preco),quantidade:qtd});
   document.getElementById('produtoVenda').value='';
   const campoCodigoBarras=document.getElementById('codigoBarrasVenda');
-  if(campoCodigoBarras) {
-    campoCodigoBarras.value='';
-    campoCodigoBarras.focus();
-  }
+  if(campoCodigoBarras){campoCodigoBarras.value='';campoCodigoBarras.focus();}
   document.getElementById('quantidadeVenda').value='1';
   renderizarCarrinho();
   mostrarMensagem('✓ Produto adicionado ao carrinho.','sucesso',1200);
 }
 
-function removerDoCarrinho(id){
-  carrinhoVenda=carrinhoVenda.filter(x=>String(x.id)!==String(id));
+function removerDoCarrinho(indice){
+  indice=Number(indice);
+  if(!Number.isInteger(indice)||indice<0||indice>=carrinhoVenda.length)return;
+  carrinhoVenda.splice(indice,1);
   renderizarCarrinho();
 }
 
-function alterarQuantidadeCarrinho(id,qtd){
-  const item=carrinhoVenda.find(x=>String(x.id)===String(id));
-  const p=produtos.find(x=>String(x.id)===String(id));
-
-  if(!item || !p) return;
-
+function alterarQuantidadeCarrinho(indice,qtd){
+  indice=Number(indice);
+  const item=carrinhoVenda[indice];
+  if(!item)return;
+  const p=produtos.find(x=>String(x.id)===String(item.id));
+  if(!p)return;
   qtd=Math.max(1,Math.trunc(numero(qtd)));
-
-  if(qtd>numero(p.estoque_inteiro)){
-    mostrarMensagem('Estoque insuficiente. Disponível: '+p.estoque_inteiro+'.','erro');
-    renderizarCarrinho();
-    return;
+  const outrasLancadas=carrinhoVenda.reduce((s,x,i)=>s+(i!==indice&&String(x.id)===String(item.id)?numero(x.quantidade):0),0);
+  if(qtd+outrasLancadas>numero(p.estoque_inteiro)){
+    mostrarMensagem('Estoque insuficiente. Disponível para este lançamento: '+Math.max(0,numero(p.estoque_inteiro)-outrasLancadas)+'.','erro');
+    renderizarCarrinho();return;
   }
-
   item.quantidade=qtd;
   renderizarCarrinho();
+}
+
+function alterarPrecoLancamento(){
+  if(!carrinhoVenda.length){mostrarMensagem('Adicione um produto ao carrinho antes de alterar o preço.','erro');return;}
+  const numeroLancamento=prompt('Informe o número do lançamento que deseja alterar (1 a '+carrinhoVenda.length+'):');
+  if(numeroLancamento===null)return;
+  const indice=Number(numeroLancamento)-1;
+  if(!Number.isInteger(indice)||indice<0||indice>=carrinhoVenda.length){mostrarMensagem('Número de lançamento inválido.','erro');return;}
+  const senha=prompt('Digite a senha para autorizar a alteração do preço:');
+  if(senha===null)return;
+  if(senha!=='8526'){mostrarMensagem('Senha incorreta. Preço não alterado.','erro');return;}
+  const item=carrinhoVenda[indice];
+  const novoPrecoTexto=prompt('Novo preço para o lançamento nº '+(indice+1)+' — '+item.nome+' (ex.: 12,50):',String(item.preco.toFixed(2)).replace('.',','));
+  if(novoPrecoTexto===null)return;
+  // Aceita formatos brasileiros (12,50 / 1.234,56) e internacionais (12.50).
+  const textoPreco=String(novoPrecoTexto).trim().replace(/\s/g,'');
+  let textoNormalizado=textoPreco;
+  if(textoNormalizado.includes(',')){
+    textoNormalizado=textoNormalizado.replace(/\./g,'').replace(',', '.');
+  }
+  if(!/^\d+(?:\.\d{1,2})?$/.test(textoNormalizado)){
+    mostrarMensagem('Preço inválido. Use, por exemplo, 12,50.','erro');return;
+  }
+  const novoPreco=Number(textoNormalizado);
+  if(!Number.isFinite(novoPreco)||novoPreco<0){mostrarMensagem('Informe um preço válido.','erro');return;}
+  item.preco=Number(novoPreco.toFixed(2));
+  renderizarCarrinho();
+  mostrarMensagem('Preço do lançamento nº '+(indice+1)+' alterado.','sucesso');
 }
 
 function totalCarrinho(){
@@ -1177,22 +1219,20 @@ function atualizarPagamento(){
 
 function renderizarCarrinho(){
   const el=document.getElementById('carrinho');
-
   if(!carrinhoVenda.length){
     el.innerHTML='<div class="vazio">Carrinho vazio.</div>';
   }else{
-    el.innerHTML=carrinhoVenda.map(x=>`
+    el.innerHTML=carrinhoVenda.map((x,indice)=>`
       <div class="linha-carrinho">
-        <div><b>${esc(x.nome)}</b><br>${moeda(x.preco)}</div>
-        <input type="number" min="1" value="${x.quantidade}"
-          onchange="alterarQuantidadeCarrinho('${esc(x.id)}',this.value)">
-        <div>${moeda(x.preco*x.quantidade)}</div>
-        <button class="excluir" onclick="removerDoCarrinho('${esc(x.id)}')">✕</button>
+        <div class="item-carrinho-descricao"><b>${indice+1}. ${esc(x.nome)}</b><small>${moeda(x.preco)} cada</small></div>
+        <input aria-label="Quantidade do lançamento ${indice+1}" type="number" min="1" value="${x.quantidade}" onchange="alterarQuantidadeCarrinho(${indice},this.value)">
+        <div class="item-carrinho-total">${moeda(x.preco*x.quantidade)}</div>
+        <button class="excluir" aria-label="Remover lançamento ${indice+1}" onclick="removerDoCarrinho(${indice})">✕</button>
       </div>
     `).join('');
   }
-
   atualizarTotaisVenda();
+  requestAnimationFrame(()=>{if(el)el.scrollTop=el.scrollHeight;});
 }
 
 /* =========================================================
