@@ -159,43 +159,46 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 .venda-topo-rapido{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 20px;border-radius:15px;background:linear-gradient(135deg,#063b3d,#087f68 55%,#1769e0);color:#fff;box-shadow:0 8px 22px rgba(15,23,42,.13);margin-bottom:0}
 .venda-topo-rapido h2{margin:2px 0;font-size:25px}.venda-topo-rapido p{margin:2px 0 0;opacity:.88;font-size:13px}.venda-kicker{font-size:11px;font-weight:800;letter-spacing:1px;opacity:.8}.venda-total-destaque{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 16px;text-align:right;min-width:150px}.venda-total-destaque span{display:block;font-size:11px;text-transform:uppercase;opacity:.8}.venda-total-destaque strong{font-size:23px}
 .venda-card-produto,.venda-card-final{margin-bottom:0;padding:16px}.venda-card-final{position:sticky;top:70px}.venda-card-titulo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.venda-card-titulo>div{display:flex;align-items:center;gap:9px}.venda-card-titulo h3{margin:0;font-size:18px}.venda-card-titulo small{display:block;color:#64748b;margin-top:2px}.passo{width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#0f766e;color:#fff;font-weight:900}.atalho-venda,.contador-carrinho{font-size:11px;font-weight:800;color:#475569;background:#f1f5f9;border-radius:999px;padding:6px 9px;white-space:nowrap}.venda-card-produto .acoes{margin-top:8px}.venda-card-final hr{margin:10px 0;border:0;border-top:1px solid #e2e8f0}.botao-finalizar-venda{background:linear-gradient(135deg,#16a34a,#087443)!important;font-size:16px!important}
-#venda .scanner-campo{margin-top:5px}.pagina-venda-moderna #carrinho{max-height:260px;overflow:auto;border:1px solid #e2e8f0;border-radius:9px;padding:0 10px;background:#fbfdff}.pagina-venda-moderna .linha-carrinho:last-child{border-bottom:0}.pagina-venda-moderna #resumoPagamento{font-size:15px}.pagina-venda-moderna #totalCarrinho{font-size:21px;color:#0f766e}
-@media(max-width:900px){.pagina-venda-moderna{grid-template-columns:1fr}.venda-card-final{position:static}.pagina-venda-moderna .venda-topo-rapido{grid-column:1}.pagina-venda-moderna #carrinho{max-height:230px}}
-@media(max-width:600px){.pagina-venda-moderna{gap:8px}.venda-topo-rapido{padding:11px 13px;border-radius:11px}.venda-topo-rapido h2{font-size:20px}.venda-topo-rapido p{font-size:11px}.venda-total-destaque{min-width:105px;padding:6px 9px}.venda-total-destaque strong{font-size:18px}.venda-card-produto,.venda-card-final{padding:11px}.venda-card-titulo{margin-bottom:5px}.venda-card-titulo h3{font-size:16px}.venda-card-titulo small{font-size:11px}.atalho-venda{display:none}.pagina-venda-moderna #carrinho{max-height:190px}.pagina-venda-moderna .acoes-barra-venda{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;padding:7px;background:rgba(255,255,255,.98);border-top:1px solid #dbe3ea;box-shadow:0 -6px 18px rgba(15,23,42,.16);display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:5px}.pagina-venda-moderna .acoes-barra-venda button{min-height:48px;padding:7px 4px;font-size:12px}.pagina-venda-moderna{padding-bottom:78px}}
+#venda .scanner-campo{margin-top:5px}.pagina-venda-moderna #carrinho{max-height:145px;overflow:auto;border:1px solid #e2e8f0;border-radius:9px;padding:0 10px;background:#fbfdff}.pagina-venda-moderna .linha-carrinho:last-child{border-bottom:0}.pagina-venda-moderna #resumoPagamento{font-size:15px}.pagina-venda-moderna #totalCarrinho{font-size:21px;color:#0f766e}
+@media(max-width:900px){.pagina-venda-moderna{grid-template-columns:1fr}.venda-card-final{position:static}.pagina-venda-moderna .venda-topo-rapido{grid-column:1}.pagina-venda-moderna #carrinho{max-height:125px}}
+@media(max-width:600px){.pagina-venda-moderna{gap:8px}.venda-topo-rapido{padding:11px 13px;border-radius:11px}.venda-topo-rapido h2{font-size:20px}.venda-topo-rapido p{font-size:11px}.venda-total-destaque{min-width:105px;padding:6px 9px}.venda-total-destaque strong{font-size:18px}.venda-card-produto,.venda-card-final{padding:11px}.venda-card-titulo{margin-bottom:5px}.venda-card-titulo h3{font-size:16px}.venda-card-titulo small{font-size:11px}.atalho-venda{display:none}.pagina-venda-moderna #carrinho{max-height:115px}.pagina-venda-moderna .acoes-barra-venda{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;padding:7px;background:rgba(255,255,255,.98);border-top:1px solid #dbe3ea;box-shadow:0 -6px 18px rgba(15,23,42,.16);display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:5px}.pagina-venda-moderna .acoes-barra-venda button{min-height:48px;padding:7px 4px;font-size:12px}.pagina-venda-moderna{padding-bottom:78px}}
 
 
-/* Ajustes do leitor e do carrinho compacto */
-#venda .scanner-campo{width:100%;gap:7px}
-#venda .scanner-campo .campo-codigo-venda{flex:1 1 auto;min-width:0;width:100%;font-size:16px;padding:12px}
-#venda .scanner-campo .botao-camera{flex:0 0 auto}
-#venda .acoes-carrinho{display:flex;gap:8px;flex-wrap:wrap}
-#venda .acoes-carrinho button{flex:1 1 180px}
-.pagina-venda-moderna #carrinho{max-width:430px;padding:0 7px}
-.pagina-venda-moderna .linha-carrinho{grid-template-columns:minmax(0,1fr) 54px 78px 32px;gap:5px;padding:6px 2px;font-size:12px}
-.pagina-venda-moderna .linha-carrinho input{width:54px;min-width:0;padding:5px 3px;margin:0;text-align:center;font-size:12px}
-.item-carrinho-descricao{min-width:0;overflow-wrap:anywhere}
-.item-carrinho-descricao small{display:block;color:#64748b;font-size:10px;margin-top:2px}
-.item-carrinho-total{text-align:right;font-weight:700;white-space:nowrap;font-size:11px}
-.pagina-venda-moderna .linha-carrinho .excluir{min-width:30px;padding:4px;font-size:12px}
-/* Campo de código de barras: largura efetiva e sem compressão pelo botão Atualizar. */
-#venda .venda-selecao-produto{display:block!important;width:100%;min-width:0}
-#venda .venda-campos-produto{display:block!important;width:100%;min-width:0}
-#venda .scanner-campo{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:stretch;width:100%;min-width:0}
-#venda .scanner-campo .campo-codigo-venda{display:block!important;width:100%!important;min-width:240px!important;max-width:none!important;box-sizing:border-box;font-size:18px!important;letter-spacing:.4px;color:#111827!important;background:#fff!important}
-#venda .scanner-campo .campo-codigo-venda::placeholder{font-size:13px;letter-spacing:0}
-#venda .venda-atualizar-produtos{display:inline-flex;margin-top:8px}
-@media(max-width:600px){
-  #venda .scanner-campo{grid-template-columns:minmax(0,1fr) auto!important}
-  #venda .scanner-campo .campo-codigo-venda{min-width:0!important;font-size:17px!important;padding:12px 9px!important}
-  #venda .scanner-campo .botao-camera{font-size:11px;padding:9px 7px}
-}
+/* ===== Painel inicial inspirado no layout SMB STORE; demais telas preservadas ===== */
+body{background:linear-gradient(145deg,#e7f3f7 0%,#f7fbfd 55%,#dcecf2 100%)}
+header{padding:0;background:#f7f9fb;color:#182b38;box-shadow:0 1px 5px rgba(0,0,0,.16)}
+header h1{display:none} header small{display:block;padding:7px 16px;font-size:12px;color:#345}
+nav{position:relative;top:auto;background:#f8fafc;border-top:1px solid #d8e1e8;border-bottom:1px solid #cbd8e0;padding:7px 12px;gap:5px;box-shadow:none}
+nav button{background:transparent;color:#172b3a;box-shadow:none;border-radius:5px;padding:8px 11px;font-weight:600}
+nav button:hover{background:#e4eef4;transform:none;box-shadow:none}
+.container{max-width:1600px;padding:18px 22px}
+.painel-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 28px;margin-bottom:20px;border-radius:15px;color:#fff;background:linear-gradient(110deg,#063d42 0%,#087567 62%,#06465b 100%);border-bottom:5px solid #d6b85d;box-shadow:0 8px 20px rgba(11,54,67,.2)}
+.painel-marca{display:flex;align-items:center;gap:18px}.painel-carrinho{font-size:52px;filter:drop-shadow(0 3px 2px #123)}
+.painel-banner h2{font-size:clamp(24px,3vw,38px);margin:0 0 3px;letter-spacing:.2px}.painel-banner p{margin:0;font-size:16px;opacity:.92}
+.painel-data{display:flex;align-items:center;gap:12px;font-size:24px}.painel-data strong,.painel-data small{display:block}.painel-data strong{font-size:16px}.painel-data small{font-size:12px;opacity:.8}
+.painel-atalhos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.painel-tile{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:13px 8px 12px;border:1px solid #c3dce6;border-radius:18px;background:linear-gradient(145deg,#fff,#e5f3f7);color:#102b37;box-shadow:0 5px 12px rgba(25,75,92,.14);text-align:center;white-space:normal}
+.painel-tile:hover{transform:translateY(-2px);background:#fff;box-shadow:0 9px 18px rgba(25,75,92,.2)}
+.tile-arte{height:88px;display:flex;align-items:center;justify-content:center;font-size:65px;line-height:1;filter:drop-shadow(0 4px 2px rgba(0,0,0,.13))}
+.painel-tile strong{font-size:21px;color:#101c25}.painel-tile small{font-size:13px;color:#28434d;font-weight:500}.painel-tile b{display:inline-block;margin-top:5px;min-width:88px;padding:5px 13px;border-radius:9px;background:linear-gradient(100deg,#08705e,#075449);color:#fff;font-size:14px}
+.painel-rodape{display:flex;align-items:center;justify-content:space-around;gap:10px;flex-wrap:wrap;margin-top:22px;padding:13px 16px;border:1px solid #9bbfc8;border-radius:16px;background:linear-gradient(90deg,#e8f2f5,#fff);box-shadow:0 4px 12px rgba(24,68,80,.12);color:#142c37}
+.painel-rodape>strong{background:#075d56;color:white;padding:12px 15px;border-radius:10px}.painel-rodape span{font-size:13px}.painel-rodape span b{display:inline-block;background:#08705e;color:#fff;padding:6px 10px;border-radius:7px;margin-right:4px}
+.painel-kpis{margin-top:20px}.painel-aviso{margin-top:14px;padding:10px 14px;border-radius:10px;background:#fff8e8;border:1px solid #ead8a8;color:#4b4738;font-size:13px}
+@media(max-width:1000px){.painel-atalhos{grid-template-columns:repeat(3,minmax(0,1fr))}.painel-tile{min-height:165px}}
+@media(max-width:600px){.container{padding:12px}.painel-banner{padding:14px;align-items:flex-start}.painel-carrinho{font-size:38px}.painel-banner p{font-size:12px}.painel-data{display:none}.painel-atalhos{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.painel-tile{min-height:145px}.tile-arte{height:62px;font-size:46px}.painel-tile strong{font-size:17px}.painel-tile small{font-size:11px}.painel-rodape{justify-content:flex-start}.painel-rodape>strong{width:100%;text-align:center}}
 
-@media(max-width:600px){
-  #venda .scanner-campo .campo-codigo-venda{font-size:16px;padding:11px 8px}
-  #venda .scanner-campo .botao-camera{font-size:11px;padding:9px 7px}
-  .pagina-venda-moderna #carrinho{max-width:100%}
-}
 
+/* Campos do PDV: código amplo e quantidade compacta, responsivo */
+.pdv-campos-produto{display:grid;grid-template-columns:minmax(0,5fr) minmax(76px,.8fr) minmax(180px,2.4fr) auto;gap:10px;align-items:end}
+.pdv-codigo-area{min-width:0}.pdv-codigo-area .scanner-campo{display:flex;gap:7px}.pdv-codigo-area #codigoBarrasVenda{width:100%;min-width:0;height:52px;font-size:19px;font-weight:700;letter-spacing:.3px}
+.pdv-quantidade-area input{height:52px;width:100%;max-width:100px;text-align:center;font-size:17px}
+.pdv-busca-area{min-width:0}.pdv-busca-area input,.pdv-busca-area select{width:100%}.pdv-atualizar{min-height:44px}
+#produtos .produto-filtros,#estoque .estoque-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+#produtos .produto-filtros .acoes,#estoque .estoque-form .acoes{margin:0}
+#tabelaProdutos tr.filtro-oculto{display:none}
+.painel-relogio{display:block;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:#08745f;margin-top:5px}
+@media(max-width:850px){.pdv-campos-produto{grid-template-columns:minmax(0,1fr) 82px}.pdv-busca-area{grid-column:1/-1}.pdv-atualizar{grid-column:1/-1}.pdv-codigo-area #codigoBarrasVenda{height:48px;font-size:16px}}
+@media(max-width:600px){#produtos .produto-filtros,#estoque .estoque-form{grid-template-columns:1fr}.pdv-campos-produto{grid-template-columns:minmax(0,1fr) 70px;gap:8px}.pdv-codigo-area .scanner-campo{flex-wrap:nowrap}.pdv-codigo-area #codigoBarrasVenda{height:46px;font-size:15px}.pdv-quantidade-area input{height:46px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
@@ -225,24 +228,29 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 <main class="container">
 
 <section id="inicio" class="pagina">
-  <div class="card" style="background:linear-gradient(135deg,#073b3d,#0b7a62 62%,#1687d9);color:#fff;position:relative;overflow:hidden">
-    <div style="position:relative;z-index:1"><div style="font-size:13px;opacity:.85;letter-spacing:1px;text-transform:uppercase">Controle completo</div><h2 style="font-size:30px;margin:6px 0">Sistema de Vendas V2</h2><p style="margin:0;max-width:720px;opacity:.92">Produtos, estoque, vendas, relatórios, backup e impressão em um único sistema local.</p></div>
-    <div style="position:absolute;right:-30px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.10)"></div>
-    <div style="position:absolute;right:90px;bottom:-110px;width:220px;height:220px;border-radius:50%;background:rgba(255,193,7,.10)"></div>
+  <div class="painel-banner">
+    <div class="painel-marca"><span class="painel-carrinho">🛒</span><div><h2>Sistema de Vendas V2</h2><p>Gestão de Vendas, Estoque e Financeiro</p></div></div>
+    <div class="painel-data"><span>⌂</span><div><strong>Painel principal</strong><small>Gestão comercial</small><time id="relogioPainel" class="painel-relogio">00:00:00</time></div></div>
   </div>
-  <div class="kpis">
+  <div class="painel-atalhos" aria-label="Acesso rápido às funcionalidades">
+    <button class="painel-tile" onclick="mostrar('venda')"><span class="tile-arte">🧾</span><strong>Nova Venda</strong><small>PDV – Venda Rápida</small><b>F2</b></button>
+    <button class="painel-tile" onclick="mostrar('produtos')"><span class="tile-arte">📦</span><strong>Produtos</strong><small>Cadastro e Consulta</small><b>Alt + 2</b></button>
+    <button class="painel-tile" onclick="mostrar('compras')"><span class="tile-arte">🛒</span><strong>Compras</strong><small>Entrada de Mercadorias</small><b>Alt + 3</b></button>
+    <button class="painel-tile" onclick="mostrar('vendas')"><span class="tile-arte">🧾</span><strong>Vendas</strong><small>Histórico e Consultas</small><b>Alt + 5</b></button>
+    <button class="painel-tile" onclick="mostrar('estoque')"><span class="tile-arte">🏬</span><strong>Estoque</strong><small>Controle e Inventário</small><b>Alt + 6</b></button>
+    <button class="painel-tile" onclick="mostrar('relatorios')"><span class="tile-arte">📊</span><strong>Relatórios</strong><small>Vendas, Compras e Estoque</small><b>Alt + 7</b></button>
+    <button class="painel-tile" onclick="mostrar('backup')"><span class="tile-arte">💾</span><strong>Backup</strong><small>Cópia de Segurança</small><b>Alt + 8</b></button>
+    <button class="painel-tile" onclick="mostrar('firebase')"><span class="tile-arte">☁️</span><strong>Firebase</strong><small>Sincronização em Nuvem</small><b>Alt + 9</b></button>
+    <button class="painel-tile" onclick="imprimirCupomUltimaVenda()"><span class="tile-arte">🖨️</span><strong>Cupom</strong><small>Imprimir última venda</small><b>Atalho pelo menu</b></button>
+  </div>
+  <div class="painel-rodape"><strong>⌨️ Atalhos principais do PDV</strong><span><b>F2</b> Nova Venda</span><span><b>F3</b> Buscar Produto</span><span><b>F4</b> Adicionar ao Carrinho</span><span><b>F8</b> Finalizar Venda</span><span><b>Esc</b> Limpar / Fechar</span></div>
+  <div class="kpis painel-kpis">
     <div class="kpi">Produtos<strong id="kpiProdutos">0</strong></div>
     <div class="kpi">Itens em estoque<strong id="kpiEstoque">0</strong></div>
     <div class="kpi">Vendas registradas<strong id="kpiVendas">0</strong></div>
     <div class="kpi">Total vendido<strong id="kpiTotal">R$ 0,00</strong></div>
   </div>
-
-  <div class="card" style="margin-top:20px">
-    <h2>Sistema local</h2>
-    <p>Este sistema usa HTML, JavaScript, armazenamento local e Firebase para sincronização entre aparelhos.</p>
-    <div class="aviso"><b>Importante:</b> os dados continuam protegidos por uma cópia local e são sincronizados com o Firebase quando a conexão está disponível.</div>
-    <p class="pequeno">Faça backups periódicos mesmo com a sincronização ativa.</p>
-  </div>
+  <div class="painel-aviso"><b>Dados e segurança:</b> mantenha seus backups periódicos. A sincronização Firebase continua disponível conforme a configuração atual.</div>
 </section>
 
 <section id="produtos" class="pagina oculto">
@@ -270,6 +278,10 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 
   <div class="card">
     <h2>Produtos cadastrados</h2>
+    <div class="produto-filtros">
+      <div><label for="filtroProdutos">Buscar por código ou nome</label><input id="filtroProdutos" type="search" placeholder="Digite o código de barras ou nome" onkeydown="if(event.key==='Enter'){buscarProdutosCadastro();}"></div>
+      <div class="acoes"><button type="button" onclick="buscarProdutosCadastro()">🔎 Buscar produtos</button><button type="button" class="secundario" onclick="limparBuscaProdutosCadastro()">Limpar</button></div>
+    </div>
     <div class="tabela-scroll">
       <table>
         <thead>
@@ -287,11 +299,13 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
     <h2>🛒 Lista de Compras</h2>
     <p>Selecione produtos cadastrados ou cadastre novos produtos. Os novos produtos entram imediatamente no cadastro geral, com estoque zero.</p>
     <div class="grid">
-      <div><label>Produto já cadastrado</label><select id="compraProdutoExistente"><option value="">Selecione um produto</option></select></div>
+      <div><label>Localizar pelo código de barras</label><input id="compraBuscaCodigo" inputmode="numeric" autocomplete="off" placeholder="Digite ou leia o código e pressione Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarProdutoCompraPorCodigo();}"></div>
+      <div><label>Produto já cadastrado</label><select id="compraProdutoExistente" onchange="preencherPrecoCompraSelecionada()"><option value="">Selecione um produto</option></select></div>
       <div><label>Quantidade desejada</label><input id="compraQtdExistente" type="number" min="1" step="1" value="1"></div>
       <div><label>Custo previsto (opcional)</label><input id="compraCustoExistente" type="number" min="0" step="0.01" placeholder="0,00"></div>
+      <div><label>Preço de venda atual</label><input id="compraPrecoAtual" type="number" min="0" step="0.01" placeholder="Selecione um produto"></div>
     </div>
-    <div class="acoes"><button onclick="adicionarProdutoExistenteCompra()">＋ Adicionar à lista</button></div>
+    <div class="acoes"><button onclick="adicionarProdutoExistenteCompra()">＋ Adicionar à lista</button><button class="secundario" onclick="alterarPrecoProdutoCompra()">💲 Alterar preço de venda</button></div>
   </div>
   <div class="card">
     <h3>Cadastrar produto novo e adicionar à lista</h3>
@@ -326,35 +340,25 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 
   <div class="card venda-card-produto">
     <div class="venda-card-titulo"><div><span class="passo">1</span><div><h3>Adicionar produto</h3><small>Use a câmera, leitor ou pesquisa.</small></div></div><span class="atalho-venda">📷 Câmera • 🔌 Leitor</span></div>
-    <div class="grid2">
-      <div>
-        <label>Produto</label>
-        <div class="venda-selecao-produto">
-          <div class="venda-campos-produto">
-            <input id="buscaProdutoVenda" type="search" placeholder="🔎 Digite o nome do produto..." oninput="filtrarProdutosVenda()" autocomplete="off">
-            <div class="scanner-campo">
-              <input id="codigoBarrasVenda" class="campo-codigo-venda" type="text" inputmode="numeric" autocomplete="off" placeholder="📦 Digite ou leia o código de barras" onkeydown="if(event.key==='Enter'){buscarProdutoPorCodigoBarras();}">
-              <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras()">📷 Ler com câmera</button>
-            </div>
-            <select id="produtoVenda"></select>
-            <div id="produtoVendaStatus" class="pequeno" style="margin-top:6px">0 produto(s).</div>
-          </div>
-          <button type="button" class="secundario venda-atualizar-produtos" onclick="atualizarProdutosVenda()">🔄 Atualizar lista</button>
+    <div class="pdv-campos-produto">
+      <div class="pdv-codigo-area">
+        <label for="codigoBarrasVenda">Código de barras</label>
+        <div class="scanner-campo">
+          <input id="codigoBarrasVenda" type="text" inputmode="numeric" autocomplete="off" placeholder="Digite ou leia o código de barras" onkeydown="if(event.key==='Enter'){buscarProdutoPorCodigoBarras();}">
+          <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras()">📷 Ler código</button>
         </div>
       </div>
-      <div>
-        <label>Quantidade</label>
-        <input id="quantidadeVenda" type="number" min="1" step="1" value="1">
-      </div>
+      <div class="pdv-quantidade-area"><label for="quantidadeVenda">Qtd.</label><input id="quantidadeVenda" type="number" min="1" step="1" value="1"></div>
+      <div class="pdv-busca-area"><label for="buscaProdutoVenda">Buscar produto pelo nome</label><input id="buscaProdutoVenda" type="search" placeholder="Digite o nome do produto..." oninput="filtrarProdutosVenda()" autocomplete="off"><select id="produtoVenda"></select><div id="produtoVendaStatus" class="pequeno">0 produto(s).</div></div>
+      <button type="button" class="secundario pdv-atualizar" onclick="atualizarProdutosVenda()">🔄 Atualizar</button>
     </div>
-    <div class="acoes acoes-carrinho">
-      <button type="button" onclick="adicionarAoCarrinho()">Adicionar ao carrinho</button>
-      <button type="button" class="secundario" onclick="alterarPrecoLancamento()">Alterar preço</button>
+    <div class="acoes">
+      <button onclick="adicionarAoCarrinho()">Adicionar ao carrinho</button>
     </div>
   </div>
 
   <div class="card venda-card-final">
-    <div class="venda-card-titulo"><div><span class="passo">2</span><div><h3>Carrinho e pagamento</h3><small>Confira os itens e finalize a venda.</small></div></div><span class="contador-carrinho" id="contadorCarrinho">0 item(ns)</span></div>
+    <div class="venda-card-titulo"><div><span class="passo">2</span><div><h3>Carrinho e pagamento</h3><small>F9: preço do último item • F11: preço pelo número da lista</small><small>Confira os itens e finalize a venda.</small></div></div><span class="contador-carrinho" id="contadorCarrinho">0 item(ns)</span></div>
     <div id="carrinho"></div>
     <hr>
     <h2>Subtotal: <span id="subtotalCarrinho">R$ 0,00</span></h2>
@@ -390,7 +394,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
     </div>
     <div class="aviso" id="resumoPagamento">Total: <b id="totalCarrinho">R$ 0,00</b></div>
     <div class="acoes acoes-barra-venda">
-      <button onclick="registrarVenda()">✅ Finalizar venda</button>
+      <button class="botao-finalizar-venda" onclick="registrarVenda()">✅ Finalizar venda <small>(F8)</small></button>
       <button onclick="imprimirCupomUltimaVenda()">🧾 Cupom</button>
       <button class="secundario" onclick="limparCarrinho()">🧹 Limpar</button>
     </div>
@@ -426,6 +430,11 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 <section id="estoque" class="pagina oculto">
   <div class="card">
     <h2>Estoque</h2>
+    <div class="estoque-form">
+      <div><label for="estoqueProdutoSelecionado">Produto</label><select id="estoqueProdutoSelecionado"><option value="">Selecione um produto</option></select></div>
+      <div><label for="estoqueNovaQuantidade">Quantidade</label><input id="estoqueNovaQuantidade" type="number" min="0" step="1" value="0"></div>
+      <div class="acoes"><button type="button" onclick="definirEstoqueSelecionado()">Salvar quantidade</button><button type="button" class="secundario" onclick="ajustarEstoqueSelecionado(1)">+1</button><button type="button" class="secundario" onclick="ajustarEstoqueSelecionado(-1)">−1</button></div>
+    </div>
     <div class="tabela-scroll">
       <table>
         <thead><tr><th>Produto</th><th>Estoque</th><th>Mínimo</th><th>Situação</th></tr></thead>
@@ -496,7 +505,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 <div id="modalCadastroRapido" class="modal oculto">
   <div class="caixa" style="width:min(620px,100%)">
     <h2>➕ Produto não cadastrado</h2>
-    <p>O código foi lido, mas este produto ainda não está cadastrado. Cadastre-o agora para continuar a venda.</p>
+    <p>O código foi lido, mas o produto não foi encontrado. Você pode cadastrá-lo agora ou ignorar esta leitura e continuar.</p>
     <div>
       <label>Código de barras</label>
       <input id="rapidoCodigo" class="cadastro-rapido-codigo" readonly>
@@ -526,7 +535,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
     <div class="aviso">Após cadastrar, o produto será colocado automaticamente no carrinho com <b>1 unidade</b>.</div>
     <div class="acoes">
       <button type="button" onclick="cadastrarProdutoRapido()">✅ Cadastrar e adicionar à venda</button>
-      <button type="button" class="secundario" onclick="fecharCadastroRapido()">Cancelar</button>
+      <button type="button" class="secundario" onclick="ignorarProdutoNaoCadastrado()">Ignorar leitura</button>
     </div>
   </div>
 </div>
@@ -731,6 +740,7 @@ function cadastrarProduto(){
   salvarDados();
   emitirBipe('cadastro');
   limparFormularioProduto(); renderizarTudo();
+  setTimeout(()=>document.getElementById('linha-produto-'+dados.id)?.scrollIntoView({behavior:'smooth',block:'center'}),120);
   mostrarMensagem('✓ PRODUTO CADASTRADO COM SUCESSO!','sucesso');
 }
 
@@ -842,8 +852,7 @@ function selecionarProdutoVenda(p){
   atualizarSelectProdutos();
   if(select) select.value=p.id;
   if(numero(p.estoque_inteiro)<=0){
-    mostrarMensagem('Produto encontrado, mas está sem estoque.','erro');
-    return false;
+    return confirm('ATENÇÃO: este produto está sem estoque. Deseja incluí-lo mesmo assim nesta venda?');
   }
   return true;
 }
@@ -873,6 +882,12 @@ function abrirCadastroRapidoCodigo(codigo){
 
 function fecharCadastroRapido(){
   document.getElementById('modalCadastroRapido')?.classList.add('oculto');
+  ultimaLeituraCodigoVendaEm=0;
+  const campo=document.getElementById('codigoBarrasVenda');if(campo){campo.value='';campo.focus();}
+}
+function ignorarProdutoNaoCadastrado(){
+  fecharCadastroRapido();
+  mostrarMensagem('Leitura ignorada. Pronto para o próximo produto.','sucesso',1500);
 }
 
 function cadastrarProdutoRapido(){
@@ -887,7 +902,7 @@ function cadastrarProdutoRapido(){
   if(!nome){mostrarMensagem('Informe o nome do produto.','erro');return;}
   if(preco<=0){mostrarMensagem('Informe o preço de venda.','erro');return;}
   if(localizarProdutoPorCodigo(codigo)){mostrarMensagem('Este código de barras já está cadastrado.','erro');return;}
-  if(estoque<1){mostrarMensagem('Para adicionar o produto à venda, o estoque inicial deve ser pelo menos 1.','erro');return;}
+  if(estoque<1 && !confirm('O produto será cadastrado sem estoque. Deseja continuar e incluí-lo nesta venda?'))return;
 
   const dados={
     id:novoId(),nome,codigoBarras:codigo,
@@ -910,14 +925,23 @@ function cadastrarProdutoRapido(){
   mostrarMensagem('✓ PRODUTO CADASTRADO E ADICIONADO À VENDA!','sucesso',3000);
 }
 
+let ultimaLeituraCodigoVenda='';
+let ultimaLeituraCodigoVendaEm=0;
 function buscarProdutoPorCodigoBarras(){
   const codigo=normalizarCodigoBarras(document.getElementById('codigoBarrasVenda')?.value);
   if(!codigo){
     mostrarMensagem('Digite ou leia um código de barras.','erro');
     return;
   }
+  const agora=Date.now();
+  if(codigo===ultimaLeituraCodigoVenda && agora-ultimaLeituraCodigoVendaEm<1100){
+    const campo=document.getElementById('codigoBarrasVenda'); if(campo){campo.value='';campo.focus();}
+    return;
+  }
+  ultimaLeituraCodigoVenda=codigo; ultimaLeituraCodigoVendaEm=agora;
   const p=localizarProdutoPorCodigo(codigo);
   if(!p){
+    const campo=document.getElementById('codigoBarrasVenda');if(campo)campo.value='';
     abrirCadastroRapidoCodigo(codigo);
     return;
   }
@@ -1099,73 +1123,98 @@ function adicionarAoCarrinho(){
   const id=document.getElementById('produtoVenda').value;
   const qtd=Math.max(1,Math.trunc(numero(document.getElementById('quantidadeVenda').value)));
   const p=produtos.find(x=>String(x.id)===String(id));
-  if(!p){mostrarMensagem('Selecione um produto.','erro');return;}
 
-  const quantidadeJaLancada=carrinhoVenda.filter(x=>String(x.id)===String(id)).reduce((s,x)=>s+numero(x.quantidade),0);
-  if(quantidadeJaLancada+qtd>numero(p.estoque_inteiro)){
-    mostrarMensagem('Estoque insuficiente. Disponível: '+Math.max(0,numero(p.estoque_inteiro)-quantidadeJaLancada)+'.','erro');
+  if(!p){
+    mostrarMensagem('Selecione um produto.','erro');
     return;
   }
 
-  // Cada lançamento permanece em uma linha independente, inclusive produtos repetidos.
-  carrinhoVenda.push({id:p.id,nome:p.nome,preco:numero(p.preco),quantidade:qtd});
+  const estoque=numero(p.estoque_inteiro);
+  const existente=carrinhoVenda.find(x=>String(x.id)===String(id));
+  const novaQtd=(existente?existente.quantidade:0)+qtd;
+
+  if(novaQtd>estoque){
+    if(!confirm('Estoque insuficiente para '+p.nome+'. Disponível: '+estoque+' unidade(s). Deseja vender mesmo assim?'))return;
+  }
+
+  if(existente){
+    existente.quantidade=novaQtd;
+  }else{
+    carrinhoVenda.push({
+      id:p.id,
+      nome:p.nome,
+      preco:numero(p.preco),
+      quantidade:qtd
+    });
+  }
+
+  // Depois de lançar o produto, limpa os campos para o próximo item.
   document.getElementById('produtoVenda').value='';
   const campoCodigoBarras=document.getElementById('codigoBarrasVenda');
-  if(campoCodigoBarras){campoCodigoBarras.value='';campoCodigoBarras.focus();}
+  if(campoCodigoBarras) {
+    campoCodigoBarras.value='';
+    campoCodigoBarras.focus();
+  }
   document.getElementById('quantidadeVenda').value='1';
   renderizarCarrinho();
   mostrarMensagem('✓ Produto adicionado ao carrinho.','sucesso',1200);
 }
 
-function removerDoCarrinho(indice){
-  indice=Number(indice);
-  if(!Number.isInteger(indice)||indice<0||indice>=carrinhoVenda.length)return;
-  carrinhoVenda.splice(indice,1);
-  renderizarCarrinho();
+function solicitarSenhaPreco(){
+  const senha=prompt('Digite a senha para alterar o preço:');
+  if(senha===null) return false;
+  if(senha!=='8526'){alert('Senha incorreta.');return false;}
+  return true;
 }
-
-function alterarQuantidadeCarrinho(indice,qtd){
-  indice=Number(indice);
-  const item=carrinhoVenda[indice];
-  if(!item)return;
-  const p=produtos.find(x=>String(x.id)===String(item.id));
-  if(!p)return;
-  qtd=Math.max(1,Math.trunc(numero(qtd)));
-  const outrasLancadas=carrinhoVenda.reduce((s,x,i)=>s+(i!==indice&&String(x.id)===String(item.id)?numero(x.quantidade):0),0);
-  if(qtd+outrasLancadas>numero(p.estoque_inteiro)){
-    mostrarMensagem('Estoque insuficiente. Disponível para este lançamento: '+Math.max(0,numero(p.estoque_inteiro)-outrasLancadas)+'.','erro');
-    renderizarCarrinho();return;
-  }
-  item.quantidade=qtd;
-  renderizarCarrinho();
+function alterarPrecoUltimoProduto(){
+  if(!carrinhoVenda.length){mostrarMensagem('O carrinho está vazio.','erro');return;}
+  if(!solicitarSenhaPreco()) return;
+  alterarPrecoCarrinho(carrinhoVenda[carrinhoVenda.length-1].id);
 }
-
-function alterarPrecoLancamento(){
-  if(!carrinhoVenda.length){mostrarMensagem('Adicione um produto ao carrinho antes de alterar o preço.','erro');return;}
-  const numeroLancamento=prompt('Informe o número do lançamento que deseja alterar (1 a '+carrinhoVenda.length+'):');
-  if(numeroLancamento===null)return;
-  const indice=Number(numeroLancamento)-1;
-  if(!Number.isInteger(indice)||indice<0||indice>=carrinhoVenda.length){mostrarMensagem('Número de lançamento inválido.','erro');return;}
-  const senha=prompt('Digite a senha para autorizar a alteração do preço:');
-  if(senha===null)return;
-  if(senha!=='8526'){mostrarMensagem('Senha incorreta. Preço não alterado.','erro');return;}
-  const item=carrinhoVenda[indice];
-  const novoPrecoTexto=prompt('Novo preço para o lançamento nº '+(indice+1)+' — '+item.nome+' (ex.: 12,50):',String(item.preco.toFixed(2)).replace('.',','));
-  if(novoPrecoTexto===null)return;
-  // Aceita formatos brasileiros (12,50 / 1.234,56) e internacionais (12.50).
-  const textoPreco=String(novoPrecoTexto).trim().replace(/\s/g,'');
-  let textoNormalizado=textoPreco;
-  if(textoNormalizado.includes(',')){
-    textoNormalizado=textoNormalizado.replace(/\./g,'').replace(',', '.');
-  }
-  if(!/^\d+(?:\.\d{1,2})?$/.test(textoNormalizado)){
-    mostrarMensagem('Preço inválido. Use, por exemplo, 12,50.','erro');return;
-  }
-  const novoPreco=Number(textoNormalizado);
-  if(!Number.isFinite(novoPreco)||novoPreco<0){mostrarMensagem('Informe um preço válido.','erro');return;}
+function alterarPrecoPorNumeroLista(){
+  if(!carrinhoVenda.length){mostrarMensagem('O carrinho está vazio.','erro');return;}
+  if(!solicitarSenhaPreco()) return;
+  const opcoes=carrinhoVenda.map((x,i)=>(i+1)+'. '+x.nome+' — '+moeda(x.preco)).join('\n');
+  const resposta=prompt('Informe o NÚMERO do produto na lista do carrinho:\n\n'+opcoes);
+  if(resposta===null) return;
+  const indice=Number.parseInt(resposta,10)-1;
+  if(!Number.isInteger(indice)||indice<0||indice>=carrinhoVenda.length){alert('Número de item inválido.');return;}
+  alterarPrecoCarrinho(carrinhoVenda[indice].id);
+}
+function alterarPrecoCarrinho(id){
+  const item=carrinhoVenda.find(x=>String(x.id)===String(id));
+  if(!item) return;
+  const informado=prompt('Informe o novo preço para "'+item.nome+'" (R$):',numero(item.preco).toFixed(2).replace('.',','));
+  if(informado===null) return;
+  const normalizado=String(informado).trim().replace(/\./g,'').replace(',','.');
+  const novoPreco=Number(normalizado);
+  if(!Number.isFinite(novoPreco)||novoPreco<0){mostrarMensagem('Informe um preço válido, igual ou maior que zero.','erro');return;}
   item.preco=Number(novoPreco.toFixed(2));
   renderizarCarrinho();
-  mostrarMensagem('Preço do lançamento nº '+(indice+1)+' alterado.','sucesso');
+  mostrarMensagem('Preço alterado somente nesta venda.','sucesso',1800);
+}
+
+function removerDoCarrinho(id){
+  carrinhoVenda=carrinhoVenda.filter(x=>String(x.id)!==String(id));
+  renderizarCarrinho();
+}
+
+function alterarQuantidadeCarrinho(id,qtd){
+  const item=carrinhoVenda.find(x=>String(x.id)===String(id));
+  const p=produtos.find(x=>String(x.id)===String(id));
+
+  if(!item || !p) return;
+
+  qtd=Math.max(1,Math.trunc(numero(qtd)));
+
+  if(qtd>numero(p.estoque_inteiro)){
+    mostrarMensagem('Estoque insuficiente. Disponível: '+p.estoque_inteiro+'.','erro');
+    renderizarCarrinho();
+    return;
+  }
+
+  item.quantidade=qtd;
+  renderizarCarrinho();
 }
 
 function totalCarrinho(){
@@ -1219,20 +1268,23 @@ function atualizarPagamento(){
 
 function renderizarCarrinho(){
   const el=document.getElementById('carrinho');
+
   if(!carrinhoVenda.length){
     el.innerHTML='<div class="vazio">Carrinho vazio.</div>';
   }else{
-    el.innerHTML=carrinhoVenda.map((x,indice)=>`
+    el.innerHTML=[...carrinhoVenda].map((x,indice)=>({x,indice})).reverse().map(({x,indice})=>`
       <div class="linha-carrinho">
-        <div class="item-carrinho-descricao"><b>${indice+1}. ${esc(x.nome)}</b><small>${moeda(x.preco)} cada</small></div>
-        <input aria-label="Quantidade do lançamento ${indice+1}" type="number" min="1" value="${x.quantidade}" onchange="alterarQuantidadeCarrinho(${indice},this.value)">
-        <div class="item-carrinho-total">${moeda(x.preco*x.quantidade)}</div>
-        <button class="excluir" aria-label="Remover lançamento ${indice+1}" onclick="removerDoCarrinho(${indice})">✕</button>
+        <div><b>${indice+1}. ${esc(x.nome)}</b><br>${moeda(x.preco)}</div>
+        <input type="number" min="1" value="${x.quantidade}"
+          onchange="alterarQuantidadeCarrinho('${esc(x.id)}',this.value)">
+        <div>${moeda(x.preco*x.quantidade)}</div>
+        <button class="excluir" onclick="removerDoCarrinho('${esc(x.id)}')">✕</button>
       </div>
     `).join('');
   }
+
   atualizarTotaisVenda();
-  requestAnimationFrame(()=>{if(el)el.scrollTop=el.scrollHeight;});
+  el.scrollTop=0;
 }
 
 /* =========================================================
@@ -1243,7 +1295,7 @@ function registrarVenda(){
   for(const item of carrinhoVenda){
     const p=produtos.find(x=>String(x.id)===String(item.id));
     if(!p) {mostrarMensagem('Produto "'+item.nome+'" não foi encontrado.','erro');return;}
-    if(item.quantidade>numero(p.estoque_inteiro)){mostrarMensagem('Estoque insuficiente para "'+item.nome+'". Disponível: '+p.estoque_inteiro+'.','erro');return;}
+    if(item.quantidade>numero(p.estoque_inteiro)){if(!confirm('ATENÇÃO: estoque insuficiente para '+item.nome+'. Disponível: '+numero(p.estoque_inteiro)+'. Deseja confirmar a venda mesmo assim?'))return;}
   }
   const subtotal=totalCarrinho();
   const desconto=valorDesconto();
@@ -1251,6 +1303,8 @@ function registrarVenda(){
   const forma=document.getElementById('formaPagamento').value;
   const parcelado=document.getElementById('parcelado').value==='sim';
   const parcelas=parcelado?Math.max(2,Math.min(24,Math.trunc(numero(document.getElementById('parcelas').value))||2)):1;
+  const resumoForma=forma+(parcelado?' em '+parcelas+' parcelas de '+moeda(total/parcelas):'');
+  if(!confirm('CONFIRMAR VENDA?\n\nTotal: '+moeda(total)+'\nForma de pagamento: '+resumoForma+'\n\nConfirma o recebimento e a finalização?'))return;
   const proximoNumero=vendas.reduce((m,v)=>Math.max(m,numero(v.numero)),0)+1;
   const itensVenda=carrinhoVenda.map(x=>({produto_id:x.id,nome:x.nome,quantidade:x.quantidade,preco:Number(x.preco.toFixed(2)),subtotal:Number((x.preco*x.quantidade).toFixed(2))}));
   const novaVenda={id:novoId(),numero:proximoNumero,timestampz:new Date().toISOString(),subtotal:Number(subtotal.toFixed(2)),desconto:Number(desconto.toFixed(2)),total:Number(total.toFixed(2)),forma_pagamento:forma,parcelado,parcelas,valor_parcela:Number((total/parcelas).toFixed(2)),itens:itensVenda,texto_pagamento:forma+(parcelado?' — '+parcelas+'x de '+moeda(total/parcelas):'')};
@@ -1261,6 +1315,8 @@ function registrarVenda(){
   }
   salvarDados();
   emitirBipe('venda');
+  // Abre o comprovante automaticamente no mesmo gesto que confirmou a venda.
+  imprimirCupomVenda(novaVenda.id);
 
   // Confirmação independente: aparece assim que a venda foi efetivamente registrada.
   // Não depende de renderizarTudo() nem do sistema comum de mensagens.
@@ -1420,6 +1476,37 @@ function atualizarSelectCompras(){
   const s=document.getElementById('compraProdutoExistente'); if(!s)return; const atual=s.value;
   s.innerHTML='<option value="">Selecione um produto</option>'+produtos.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
   if(produtos.some(p=>String(p.id)===atual))s.value=atual;
+  preencherPrecoCompraSelecionada();
+}
+function produtoCompraSelecionado(){
+  return produtos.find(x=>String(x.id)===String(document.getElementById('compraProdutoExistente')?.value));
+}
+function preencherPrecoCompraSelecionada(){
+  const p=produtoCompraSelecionado();
+  const campo=document.getElementById('compraPrecoAtual');
+  if(campo)campo.value=p?numero(p.preco).toFixed(2):'';
+}
+function buscarProdutoCompraPorCodigo(){
+  const campo=document.getElementById('compraBuscaCodigo');
+  const codigo=String(campo?.value||'').replace(/\D/g,'');
+  if(!codigo){mostrarMensagem('Digite o código de barras.','erro');return;}
+  const p=produtos.find(x=>String(x.codigoBarras||x.codigo||x.ean||'').replace(/\D/g,'')===codigo);
+  if(!p){mostrarMensagem('Nenhum produto encontrado com esse código. Você pode cadastrá-lo no formulário de novo produto.','erro');return;}
+  document.getElementById('compraProdutoExistente').value=String(p.id);
+  preencherPrecoCompraSelecionada();
+  document.getElementById('compraQtdExistente').focus();
+  mostrarMensagem('Produto localizado: '+esc(p.nome));
+}
+function alterarPrecoProdutoCompra(){
+  const p=produtoCompraSelecionado();
+  if(!p){mostrarMensagem('Selecione ou localize um produto primeiro.','erro');return;}
+  const valor=numero(document.getElementById('compraPrecoAtual').value);
+  if(valor<=0){mostrarMensagem('Informe um preço de venda válido.','erro');return;}
+  p.preco=Number(valor.toFixed(2));
+  salvarDados();
+  renderizarTudo();
+  preencherPrecoCompraSelecionada();
+  mostrarMensagem('Preço de venda atualizado para '+esc(p.nome)+'.');
 }
 function adicionarProdutoExistenteCompra(){
   const p=produtos.find(x=>String(x.id)===String(document.getElementById('compraProdutoExistente').value));
@@ -1439,6 +1526,7 @@ function cadastrarNovoProdutoDaCompra(){
   const p={id:novoId(),nome,codigoBarras:codigo,preco:Number(numero(document.getElementById('compraNovoPreco').value).toFixed(2)),personalizado:Number(custo.toFixed(2)),estoque_inteiro:0,'mínimo':0,codigoInterno:!informado};
   produtos.push(p); compras.push({produtoId:p.id,quantidade:Math.max(1,Math.trunc(numero(document.getElementById('compraNovoQtd').value))),custoPrevisto:custo});
   salvarDados();renderizarTudo();renderizarCompras();
+  setTimeout(()=>document.getElementById('linha-produto-'+p.id)?.scrollIntoView({behavior:'smooth',block:'center'}),150);
   ['compraNovoNome','compraNovoCodigo','compraNovoPreco','compraNovoCusto'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('compraNovoQtd').value='1';
   mostrarMensagem('✓ Produto cadastrado no sistema e adicionado à lista. Código: '+esc(codigo));
@@ -1487,6 +1575,40 @@ function mostrar(id){
   if(id==='relatorios') renderizarRelatorio();
 }
 
+function buscarProdutosCadastro(){
+  const campo=document.getElementById('filtroProdutos');
+  const termo=(campo?.value||'').trim().toLocaleLowerCase('pt-BR');
+  let encontrados=0;
+  document.querySelectorAll('#tabelaProdutos tr').forEach(tr=>{
+    const texto=(tr.innerText||'').toLocaleLowerCase('pt-BR');
+    const ok=!termo||texto.includes(termo);
+    tr.classList.toggle('filtro-oculto',!ok);if(ok)encontrados++;
+  });
+  mostrarMensagem(encontrados+' produto(s) correspondente(s).','sucesso');
+}
+function limparBuscaProdutosCadastro(){const c=document.getElementById('filtroProdutos');if(c)c.value='';buscarProdutosCadastro();}
+function atualizarSelecaoEstoque(){
+  const sel=document.getElementById('estoqueProdutoSelecionado');if(!sel)return;
+  const atual=sel.value;
+  sel.innerHTML='<option value="">Selecione um produto</option>'+produtos.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} — estoque: ${numero(p.estoque_inteiro)}</option>`).join('');
+  if(produtos.some(p=>String(p.id)===String(atual)))sel.value=atual;
+  const p=produtos.find(x=>String(x.id)===String(sel.value));if(p)document.getElementById('estoqueNovaQuantidade').value=numero(p.estoque_inteiro);
+}
+function definirEstoqueSelecionado(){
+  const id=document.getElementById('estoqueProdutoSelecionado')?.value;
+  const p=produtos.find(x=>String(x.id)===String(id));if(!p){mostrarMensagem('Selecione um produto.','erro');return;}
+  const valor=Number(document.getElementById('estoqueNovaQuantidade').value);
+  if(!Number.isFinite(valor)||valor<0||!Number.isInteger(valor)){mostrarMensagem('Informe uma quantidade inteira igual ou maior que zero.','erro');return;}
+  p.estoque_inteiro=valor;salvarDados();renderizarTudo();mostrarMensagem('Estoque atualizado para '+p.nome+'.','sucesso');
+}
+function ajustarEstoqueSelecionado(delta){
+  const id=document.getElementById('estoqueProdutoSelecionado')?.value;const p=produtos.find(x=>String(x.id)===String(id));
+  if(!p){mostrarMensagem('Selecione um produto.','erro');return;}
+  p.estoque_inteiro=Math.max(0,numero(p.estoque_inteiro)+delta);salvarDados();renderizarTudo();
+  const campo=document.getElementById('estoqueNovaQuantidade');if(campo)campo.value=p.estoque_inteiro;
+  mostrarMensagem('Estoque atualizado.','sucesso');
+}
+
 function renderizarProdutos(){
   const tbody=document.getElementById('tabelaProdutos');
 
@@ -1496,7 +1618,7 @@ function renderizarProdutos(){
   }
 
   tbody.innerHTML=produtos.map(p=>`
-    <tr>
+    <tr id="linha-produto-${esc(p.id)}">
       <td>${esc(p.nome)}</td>
       <td>${esc(p.codigoBarras||p.codigo||p.ean||'—')}</td>
       <td>${moeda(p.preco)}</td>
@@ -1509,6 +1631,7 @@ function renderizarProdutos(){
       </td>
     </tr>
   `).join('');
+  buscarProdutosCadastro();
 }
 
 function obterItensVenda(v){
@@ -1573,9 +1696,10 @@ function renderizarVendas(){
 
 function renderizarEstoque(){
   const tbody=document.getElementById('tabelaEstoque');
+  atualizarSelecaoEstoque();
 
   if(!produtos.length){
-    tbody.innerHTML='<tr><td colspan="4" class="vazio">Nenhum produto.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="5" class="vazio">Nenhum produto.</td></tr>';
     return;
   }
 
@@ -1590,6 +1714,7 @@ function renderizarEstoque(){
         <td>${e}</td>
         <td>${m}</td>
         <td>${situacao}</td>
+        <td><button type="button" class="secundario" onclick="document.getElementById('estoqueProdutoSelecionado').value='${esc(p.id)}';document.getElementById('estoqueNovaQuantidade').value='${e}'">Selecionar</button></td>
       </tr>
     `;
   }).join('');
@@ -1725,9 +1850,9 @@ function imprimirRelatorio(){
 .venda-topo-rapido{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 20px;border-radius:15px;background:linear-gradient(135deg,#063b3d,#087f68 55%,#1769e0);color:#fff;box-shadow:0 8px 22px rgba(15,23,42,.13);margin-bottom:0}
 .venda-topo-rapido h2{margin:2px 0;font-size:25px}.venda-topo-rapido p{margin:2px 0 0;opacity:.88;font-size:13px}.venda-kicker{font-size:11px;font-weight:800;letter-spacing:1px;opacity:.8}.venda-total-destaque{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 16px;text-align:right;min-width:150px}.venda-total-destaque span{display:block;font-size:11px;text-transform:uppercase;opacity:.8}.venda-total-destaque strong{font-size:23px}
 .venda-card-produto,.venda-card-final{margin-bottom:0;padding:16px}.venda-card-final{position:sticky;top:70px}.venda-card-titulo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.venda-card-titulo>div{display:flex;align-items:center;gap:9px}.venda-card-titulo h3{margin:0;font-size:18px}.venda-card-titulo small{display:block;color:#64748b;margin-top:2px}.passo{width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#0f766e;color:#fff;font-weight:900}.atalho-venda,.contador-carrinho{font-size:11px;font-weight:800;color:#475569;background:#f1f5f9;border-radius:999px;padding:6px 9px;white-space:nowrap}.venda-card-produto .acoes{margin-top:8px}.venda-card-final hr{margin:10px 0;border:0;border-top:1px solid #e2e8f0}.botao-finalizar-venda{background:linear-gradient(135deg,#16a34a,#087443)!important;font-size:16px!important}
-#venda .scanner-campo{margin-top:5px}.pagina-venda-moderna #carrinho{max-height:260px;overflow:auto;border:1px solid #e2e8f0;border-radius:9px;padding:0 10px;background:#fbfdff}.pagina-venda-moderna .linha-carrinho:last-child{border-bottom:0}.pagina-venda-moderna #resumoPagamento{font-size:15px}.pagina-venda-moderna #totalCarrinho{font-size:21px;color:#0f766e}
-@media(max-width:900px){.pagina-venda-moderna{grid-template-columns:1fr}.venda-card-final{position:static}.pagina-venda-moderna .venda-topo-rapido{grid-column:1}.pagina-venda-moderna #carrinho{max-height:230px}}
-@media(max-width:600px){.pagina-venda-moderna{gap:8px}.venda-topo-rapido{padding:11px 13px;border-radius:11px}.venda-topo-rapido h2{font-size:20px}.venda-topo-rapido p{font-size:11px}.venda-total-destaque{min-width:105px;padding:6px 9px}.venda-total-destaque strong{font-size:18px}.venda-card-produto,.venda-card-final{padding:11px}.venda-card-titulo{margin-bottom:5px}.venda-card-titulo h3{font-size:16px}.venda-card-titulo small{font-size:11px}.atalho-venda{display:none}.pagina-venda-moderna #carrinho{max-height:190px}.pagina-venda-moderna .acoes-barra-venda{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;padding:7px;background:rgba(255,255,255,.98);border-top:1px solid #dbe3ea;box-shadow:0 -6px 18px rgba(15,23,42,.16);display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:5px}.pagina-venda-moderna .acoes-barra-venda button{min-height:48px;padding:7px 4px;font-size:12px}.pagina-venda-moderna{padding-bottom:78px}}
+#venda .scanner-campo{margin-top:5px}.pagina-venda-moderna #carrinho{max-height:145px;overflow:auto;border:1px solid #e2e8f0;border-radius:9px;padding:0 10px;background:#fbfdff}.pagina-venda-moderna .linha-carrinho:last-child{border-bottom:0}.pagina-venda-moderna #resumoPagamento{font-size:15px}.pagina-venda-moderna #totalCarrinho{font-size:21px;color:#0f766e}
+@media(max-width:900px){.pagina-venda-moderna{grid-template-columns:1fr}.venda-card-final{position:static}.pagina-venda-moderna .venda-topo-rapido{grid-column:1}.pagina-venda-moderna #carrinho{max-height:125px}}
+@media(max-width:600px){.pagina-venda-moderna{gap:8px}.venda-topo-rapido{padding:11px 13px;border-radius:11px}.venda-topo-rapido h2{font-size:20px}.venda-topo-rapido p{font-size:11px}.venda-total-destaque{min-width:105px;padding:6px 9px}.venda-total-destaque strong{font-size:18px}.venda-card-produto,.venda-card-final{padding:11px}.venda-card-titulo{margin-bottom:5px}.venda-card-titulo h3{font-size:16px}.venda-card-titulo small{font-size:11px}.atalho-venda{display:none}.pagina-venda-moderna #carrinho{max-height:115px}.pagina-venda-moderna .acoes-barra-venda{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;padding:7px;background:rgba(255,255,255,.98);border-top:1px solid #dbe3ea;box-shadow:0 -6px 18px rgba(15,23,42,.16);display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:5px}.pagina-venda-moderna .acoes-barra-venda button{min-height:48px;padding:7px 4px;font-size:12px}.pagina-venda-moderna{padding-bottom:78px}}
 
 </style></head><body><h1>RELATÓRIO DE VENDAS</h1><div class="data">Emitido em ${esc(new Date().toLocaleString('pt-BR'))}</div><div class="kpis"><div class="box">Vendas<b>${quantidade}</b></div><div class="box">Valor bruto<b>${moeda(bruto)}</b></div><div class="box">Descontos<b>${moeda(descontos)}</b></div><div class="box">Total vendido<b>${moeda(total)}</b></div></div><h2>Vendas</h2><table><thead><tr><th>Nº</th><th>Data</th><th>Produtos</th><th>Pagamento</th><th>Desconto</th><th>Total</th></tr></thead><tbody>${linhas||'<tr><td colspan="6">Nenhuma venda registrada.</td></tr>'}</tbody></table><div class="total">TOTAL VENDIDO: ${moeda(total)}</div><h2>Resumo por pagamento</h2><table><thead><tr><th>Forma de pagamento</th><th>Valor</th></tr></thead><tbody>${pagamentos.map(([f,v])=>'<tr><td>'+esc(f)+'</td><td>'+moeda(v)+'</td></tr>').join('')||'<tr><td colspan="2">Nenhum registro.</td></tr>'}</tbody></table><button onclick="window.print()">Imprimir</button></body></html>`);
   win.document.close();
@@ -1877,6 +2002,84 @@ setInterval(sincronizarAutomaticamente,1000);
    INICIALIZAÇÃO
    ========================================================= */
 carregarDados(false);
+
+
+(function iniciarRelogioPainel(){
+  function atualizar(){const el=document.getElementById('relogioPainel');if(el)el.textContent=new Date().toLocaleTimeString('pt-BR',{hour12:false});}
+  atualizar();setInterval(atualizar,1000);
+})();
+
+/* =========================================================
+   ATALHOS DE TECLADO DO PAINEL PRINCIPAL E DO PDV
+   ========================================================= */
+(function instalarAtalhosPainel(){
+  if(window.__atalhosPainelV2Instalados) return;
+  window.__atalhosPainelV2Instalados=true;
+
+  function paginaVendaAtiva(){
+    const p=document.getElementById('venda');
+    return !!(p && !p.classList.contains('oculto'));
+  }
+  function focarCampo(id){
+    mostrar('venda');
+    setTimeout(()=>{
+      const el=document.getElementById(id);
+      if(el){el.focus(); if(typeof el.select==='function' && id==='buscaProdutoVenda') el.select();}
+    },80);
+  }
+  function ajudaAtalhos(){
+    let modal=document.getElementById('ajudaAtalhosPainelV2');
+    if(modal){modal.remove();return;}
+    modal=document.createElement('div');
+    modal.id='ajudaAtalhosPainelV2';
+    modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:18px;';
+    modal.innerHTML=`<div role="dialog" aria-modal="true" style="background:#fff;color:#173b35;border-radius:16px;max-width:620px;width:100%;padding:24px;box-shadow:0 18px 60px #0005;font:15px Arial,sans-serif"><h2 style="margin:0 0 16px">Atalhos do Sistema de Vendas</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px"><div><b>F1</b> — Abrir Nova Venda</div><div><b>F2</b> — Focar código de barras</div><div><b>F3</b> — Buscar produto</div><div><b>F4</b> — Adicionar ao carrinho</div><div><b>F8</b> — Finalizar venda / imprimir cupom</div><div><b>F9</b> — Alterar preço do último item (senha)</div><div><b>F11</b> — Alterar preço pelo número da lista (senha)</div><div><b>Esc</b> — Fechar / limpar busca</div><div><b>Alt + 1</b> — Início</div><div><b>Alt + 2</b> — Produtos</div><div><b>Alt + 3</b> — Compras</div><div><b>Alt + 4</b> — Nova venda</div><div><b>Alt + 5</b> — Vendas</div><div><b>Alt + 6</b> — Estoque</div><div><b>Alt + 7</b> — Relatórios</div><div><b>Alt + 8</b> — Backup</div><div><b>Alt + 9</b> — Firebase</div></div><div style="text-align:right;margin-top:22px"><button id="fecharAjudaAtalhosV2" style="background:#08745f;color:white;border:0;border-radius:9px;padding:10px 20px;font-weight:bold;cursor:pointer">Fechar (Esc)</button></div></div>`;
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+    document.body.appendChild(modal);
+    document.getElementById('fecharAjudaAtalhosV2').addEventListener('click',()=>modal.remove());
+  }
+
+  document.addEventListener('keydown',function(e){
+    const key=e.key;
+    const target=e.target;
+    const editavel=target && (target.tagName==='INPUT'||target.tagName==='TEXTAREA'||target.tagName==='SELECT'||target.isContentEditable);
+
+    if(e.altKey && !e.ctrlKey && !e.metaKey){
+      const mapa={'1':'inicio','2':'produtos','3':'compras','4':'venda','5':'vendas','6':'estoque','7':'relatorios','8':'backup','9':'firebase'};
+      if(mapa[key]){e.preventDefault();e.stopImmediatePropagation();mostrar(mapa[key]);return;}
+    }
+
+    if(key==='F1'){
+      e.preventDefault();e.stopImmediatePropagation();mostrar('venda');setTimeout(()=>document.getElementById('codigoBarrasVenda')?.focus(),80);return;
+    }
+    if(key==='F2'){
+      e.preventDefault();e.stopImmediatePropagation();focarCampo('codigoBarrasVenda');return;
+    }
+    if(key==='F3'){
+      e.preventDefault();e.stopImmediatePropagation();focarCampo('buscaProdutoVenda');return;
+    }
+    if(key==='F4'){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(paginaVendaAtiva()) adicionarAoCarrinho(); else mostrar('venda');
+      return;
+    }
+    if(key==='F8'){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(paginaVendaAtiva()) registrarVenda(); else {mostrar('venda');mostrarMensagem('Nova venda aberta.','sucesso');}
+      return;
+    }
+    if(key==='F9'){e.preventDefault();e.stopImmediatePropagation();alterarPrecoUltimoProduto();return;}
+    if(key==='F11'){e.preventDefault();e.stopImmediatePropagation();alterarPrecoPorNumeroLista();return;}
+    if(key==='Escape'){
+      const ajuda=document.getElementById('ajudaAtalhosPainelV2');
+      if(ajuda){e.preventDefault();ajuda.remove();return;}
+      if(editavel && target.id==='buscaProdutoVenda'){
+        e.preventDefault();target.value='';filtrarProdutosVenda();return;
+      }
+    }
+  },true);
+})();
+
 </script>
 </body>
 </html>
