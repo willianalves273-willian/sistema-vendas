@@ -18,6 +18,7 @@ button{padding:10px 14px;border:0;border-radius:9px;cursor:pointer;background:li
 button:disabled{opacity:.55;cursor:not-allowed}
 button.excluir{background:linear-gradient(135deg,#ef4444,#c81e1e)}
 button.editar{background:linear-gradient(135deg,#16a34a,#087443)}
+.acao-preco-celular{margin:8px 0 12px}.acao-preco-celular button{min-height:48px;padding:12px 18px;font-size:15px}@media(max-width:600px){.acao-preco-celular button{width:100%;min-height:52px;font-size:16px}}
 button.secundario{background:linear-gradient(135deg,#64748b,#475569)}
 /* Barra e área de Vendas */
 .nav-vendas{background:linear-gradient(135deg,#7c3aed,#4f46e5);position:relative;padding-right:18px}
@@ -359,6 +360,7 @@ nav button:hover{background:#e4eef4;transform:none;box-shadow:none}
 
   <div class="card venda-card-final">
     <div class="venda-card-titulo"><div><span class="passo">2</span><div><h3>Carrinho e pagamento</h3><small>F9: preço do último item • F11: preço pelo número da lista</small><small>Confira os itens e finalize a venda.</small></div></div><span class="contador-carrinho" id="contadorCarrinho">0 item(ns)</span></div>
+    <div class="acoes acao-preco-celular"><button type="button" class="editar" onclick="alterarPrecoPorNumeroLista()">✏️ Alterar preço pelo nº do item</button></div>
     <div id="carrinho"></div>
     <hr>
     <h2>Subtotal: <span id="subtotalCarrinho">R$ 0,00</span></h2>
