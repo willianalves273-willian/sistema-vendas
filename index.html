@@ -450,7 +450,20 @@ nav button:hover{background:#e4eef4;transform:none;box-shadow:none}
   <div class="card">
     <h2>☁️ Firebase — Sincronização segura</h2>
     <p>Esta etapa conecta o sistema ao Firebase sem substituir os dados locais. O <b>localStorage continua sendo mantido</b> como cópia local.</p>
-    <div class="aviso" id="firebaseStatus">Aguardando conexão com o Firebase...</div>
+    <div class="aviso" id="firebaseStatus">Aguardando autenticação no Firebase...</div>
+    <div class="card" style="margin:12px 0;padding:14px;background:#f7f9fc">
+      <h3 style="margin-top:0">🔐 Acesso autorizado</h3>
+      <p>Entre com o e-mail e a senha cadastrados em Authentication no projeto Firebase.</p>
+      <div class="grid-form">
+        <label>E-mail<input id="firebaseEmail" type="email" autocomplete="username" placeholder="Seu e-mail"></label>
+        <label>Senha<input id="firebaseSenha" type="password" autocomplete="current-password" placeholder="Sua senha"></label>
+      </div>
+      <div class="acoes">
+        <button onclick="firebaseEntrar()">Entrar e autorizar sincronização</button>
+        <button onclick="firebaseSair()" class="secundario">Sair</button>
+      </div>
+      <small id="firebaseAuthStatus">A sincronização na nuvem exige a conta autorizada.</small>
+    </div>
     <div class="acoes">
       <button onclick="firebaseTestarConexao()">🔌 Testar conexão</button>
       <button onclick="firebaseEnviarProdutos()">☁️ Sincronizar agora</button>
@@ -563,6 +576,7 @@ nav button:hover{background:#e4eef4;transform:none;box-shadow:none}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
 import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC6zgVT1M2MGd5xtHWS6WxH-iuhgPn292s",
@@ -577,8 +591,29 @@ const firebaseConfig = {
 try {
   const app = initializeApp(firebaseConfig);
   window.firebaseDB = getDatabase(app);
+  window.firebaseAuth = getAuth(app);
   window.firebaseProdutosRef = ref(window.firebaseDB, 'produtos');
   window.firebaseAPI = { ref, set, get };
+  window.firebaseUIDAutorizado = 'vMqjXZBq9neGeMFe6ywXdNvWb1r2';
+  window.firebaseUsuario = null;
+  window.firebaseLogin = async (email, senha) => {
+    await setPersistence(window.firebaseAuth, browserLocalPersistence);
+    const cred = await signInWithEmailAndPassword(window.firebaseAuth, email, senha);
+    if (cred.user.uid !== window.firebaseUIDAutorizado) {
+      await signOut(window.firebaseAuth);
+      throw new Error('Esta conta não está autorizada para este sistema.');
+    }
+    return cred.user;
+  };
+  window.firebaseLogout = () => signOut(window.firebaseAuth);
+  onAuthStateChanged(window.firebaseAuth, user => {
+    window.firebaseUsuario = user && user.uid === window.firebaseUIDAutorizado ? user : null;
+    const el = document.getElementById('firebaseAuthStatus');
+    if (el) el.textContent = window.firebaseUsuario ? 'Autenticado: ' + window.firebaseUsuario.email : 'A sincronização na nuvem exige a conta autorizada.';
+    if (user && user.uid !== window.firebaseUIDAutorizado) signOut(window.firebaseAuth).catch(console.error);
+    if (window.firebaseUsuario) setTimeout(() => iniciarSincronizacaoFirebase(), 0);
+    if (!window.firebaseUsuario) atualizarStatusFirebaseInicial('● Entre com a conta autorizada para sincronizar.');
+  });
   window.firebasePronto = true;
 } catch (e) {
   console.error('Firebase:', e);
@@ -685,7 +720,7 @@ function salvarDados(){
   localStorage.setItem(CHAVE_DADOS,pacote);
   _assinaturaDados=pacote;
   // O armazenamento local continua sendo imediato. O Firebase é atualizado em segundo plano.
-  if(window.firebasePronto && !window._firebaseCarregando) firebaseSincronizarDados().catch(e=>console.warn('Firebase:',e));
+  if(window.firebasePronto && window.firebaseUsuario && !window._firebaseCarregando) firebaseSincronizarDados().catch(e=>console.warn('Firebase:',e));
 }
 function carregarDados(silencioso=false){
   try{
@@ -1869,8 +1904,35 @@ function imprimirVendas(){
    ========================================================= */
 const FIREBASE_CAMINHO='sistema_vendas';
 
+async function firebaseEntrar(){
+  const email=document.getElementById('firebaseEmail')?.value?.trim();
+  const senha=document.getElementById('firebaseSenha')?.value;
+  const out=document.getElementById('firebaseResultado');
+  try{
+    if(!email || !senha) throw new Error('Informe e-mail e senha.');
+    if(!window.firebaseLogin) throw new Error('Firebase Authentication ainda não foi inicializado.');
+    const user=await window.firebaseLogin(email,senha);
+    document.getElementById('firebaseSenha').value='';
+    document.getElementById('firebaseStatus').textContent='● Login autorizado. Preparando sincronização...';
+    if(out) out.textContent='Login realizado para a conta autorizada. Os dados locais foram preservados.';
+    const r=await firebaseCarregarDados();
+    if(out) out.textContent+='\n\nFirebase: '+r.produtos+' produtos e '+r.vendas+' vendas.';
+  }catch(e){
+    if(out) out.textContent='❌ FALHA NO LOGIN: '+e.message;
+    document.getElementById('firebaseStatus').textContent='● Não foi possível autenticar.';
+  }
+}
+
+async function firebaseSair(){
+  try{
+    if(window.firebaseLogout) await window.firebaseLogout();
+    document.getElementById('firebaseStatus').textContent='● Sessão encerrada. Os dados locais continuam disponíveis.';
+  }catch(e){document.getElementById('firebaseResultado').textContent='❌ ERRO AO SAIR: '+e.message;}
+}
+
 async function firebaseSincronizarDados(){
   if(!window.firebasePronto || !window.firebaseAPI || window._firebaseCarregando) return;
+  if(!window.firebaseUsuario || window.firebaseUsuario.uid!==window.firebaseUIDAutorizado) throw new Error('Entre com a conta autorizada antes de sincronizar.');
   const {ref,set}=window.firebaseAPI;
   const pacote={
     data:new Date().toISOString(),
@@ -1886,6 +1948,7 @@ async function firebaseSincronizarDados(){
 
 async function firebaseCarregarDados(){
   if(!window.firebasePronto || !window.firebaseAPI) throw new Error('Firebase não foi inicializado.');
+  if(!window.firebaseUsuario || window.firebaseUsuario.uid!==window.firebaseUIDAutorizado) throw new Error('Entre com a conta autorizada antes de carregar os dados.');
   const {ref,get,set}=window.firebaseAPI;
   const snap=await get(ref(window.firebaseDB,FIREBASE_CAMINHO));
 
@@ -1919,6 +1982,7 @@ async function firebaseTestarConexao(){
   const st=document.getElementById('firebaseStatus'), out=document.getElementById('firebaseResultado');
   try{
     if(!window.firebasePronto || !window.firebaseAPI) throw new Error('Firebase não foi inicializado.');
+    if(!window.firebaseUsuario || window.firebaseUsuario.uid!==window.firebaseUIDAutorizado) throw new Error('Entre com a conta autorizada antes de testar.');
     const {ref,get}=window.firebaseAPI;
     const snap=await get(ref(window.firebaseDB,FIREBASE_CAMINHO));
     st.textContent='● Firebase conectado e acessível.';
@@ -1962,6 +2026,7 @@ function atualizarStatusFirebaseInicial(texto){
 async function iniciarSincronizacaoFirebase(){
   try{
     if(!window.firebasePronto) { atualizarStatusFirebaseInicial('● Firebase não inicializado.'); return; }
+    if(!window.firebaseUsuario || window.firebaseUsuario.uid!==window.firebaseUIDAutorizado) { atualizarStatusFirebaseInicial('● Entre com a conta autorizada para sincronizar.'); return; }
     const r=await firebaseCarregarDados();
     console.log('Firebase inicializado:',r);
   }catch(e){
