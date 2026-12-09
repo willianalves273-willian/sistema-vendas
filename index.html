@@ -197,9 +197,13 @@ nav button:hover{background:#e4eef4;transform:none;box-shadow:none}
 #produtos .produto-filtros,#estoque .estoque-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
 #produtos .produto-filtros .acoes,#estoque .estoque-form .acoes{margin:0}
 #tabelaProdutos tr.filtro-oculto{display:none}
-.painel-relogio{display:block;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:#08745f;margin-top:5px}
+.painel-relogio{display:block;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;color:#dc2626;margin-top:7px}
 @media(max-width:850px){.pdv-campos-produto{grid-template-columns:minmax(0,1fr) 82px}.pdv-busca-area{grid-column:1/-1}.pdv-atualizar{grid-column:1/-1}.pdv-codigo-area #codigoBarrasVenda{height:48px;font-size:16px}}
 @media(max-width:600px){#produtos .produto-filtros,#estoque .estoque-form{grid-template-columns:1fr}.pdv-campos-produto{grid-template-columns:minmax(0,1fr) 70px;gap:8px}.pdv-codigo-area .scanner-campo{flex-wrap:nowrap}.pdv-codigo-area #codigoBarrasVenda{height:46px;font-size:15px}.pdv-quantidade-area input{height:46px}}
+
+.acoes-adicionar-preco{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.acoes-adicionar-preco button{min-height:48px}
+@media(max-width:600px){.acoes-adicionar-preco{display:grid;grid-template-columns:1fr 1fr;gap:7px}.acoes-adicionar-preco button{width:100%;min-height:54px;padding:8px 6px;font-size:13px;white-space:normal}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
@@ -353,14 +357,14 @@ nav button:hover{background:#e4eef4;transform:none;box-shadow:none}
       <div class="pdv-busca-area"><label for="buscaProdutoVenda">Buscar produto pelo nome</label><input id="buscaProdutoVenda" type="search" placeholder="Digite o nome do produto..." oninput="filtrarProdutosVenda()" autocomplete="off"><select id="produtoVenda"></select><div id="produtoVendaStatus" class="pequeno">0 produto(s).</div></div>
       <button type="button" class="secundario pdv-atualizar" onclick="atualizarProdutosVenda()">🔄 Atualizar</button>
     </div>
-    <div class="acoes">
-      <button onclick="adicionarAoCarrinho()">Adicionar ao carrinho</button>
+    <div class="acoes acoes-adicionar-preco">
+      <button type="button" onclick="adicionarAoCarrinho()">Adicionar ao carrinho</button>
+      <button type="button" class="editar" onclick="alterarPrecoPorNumeroLista()">✏️ Alterar preço pelo nº do item</button>
     </div>
   </div>
 
   <div class="card venda-card-final">
     <div class="venda-card-titulo"><div><span class="passo">2</span><div><h3>Carrinho e pagamento</h3><small>F9: preço do último item • F11: preço pelo número da lista</small><small>Confira os itens e finalize a venda.</small></div></div><span class="contador-carrinho" id="contadorCarrinho">0 item(ns)</span></div>
-    <div class="acoes acao-preco-celular"><button type="button" class="editar" onclick="alterarPrecoPorNumeroLista()">✏️ Alterar preço pelo nº do item</button></div>
     <div id="carrinho"></div>
     <hr>
     <h2>Subtotal: <span id="subtotalCarrinho">R$ 0,00</span></h2>
