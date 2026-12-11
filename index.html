@@ -1849,6 +1849,8 @@ function imprimirCupomVenda(id){
   const linhas=itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="q">${numero(i.quantidade)}</td><td class="v">${moeda(numero(i.preco)*numero(i.quantidade))}</td></tr>`).join('');
   const desconto=numero(v.desconto);
   const forma=esc(v.texto_pagamento||v.forma_pagamento||v.pagamento||'-');
+  let codigoVendaSvg='';
+  try{if(window.JsBarcode){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(svg,String(v.numero??v.id),{format:'CODE128',displayValue:true,fontSize:12,margin:2,height:42});codigoVendaSvg=svg.outerHTML;}}catch(e){console.warn('Não foi possível gerar código de barras da venda:',e);}
   win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Cupom ${esc(v.numero)}</title><style>
   @page{size:58mm auto;margin:0} 
   *{box-sizing:border-box}
@@ -1864,8 +1866,9 @@ function imprimirCupomVenda(id){
   .total{font-size:16px;font-weight:bold;text-align:right;margin-top:6px;overflow-wrap:anywhere}
   .rodape{text-align:center;font-size:10px;margin-top:10px;line-height:1.35}
   .nf{font-weight:bold;text-align:center;border:1px solid #222;padding:4px;margin-top:8px}
+  .codigo-venda{text-align:center;margin:8px 0}.codigo-venda svg{width:100%;max-width:46mm;height:auto}
   @media print{button{display:none}}
-</style></head><body><h1>SISTEMA DE VENDAS</h1><div class="sub">COMPROVANTE DE VENDA</div><div>Venda nº <b>${esc(v.numero)}</b><br>${esc(formatarDataVenda(v))}</div><div class="linha"></div><table>${linhas}</table><div class="linha"></div>${desconto>0?'<div>Desconto: '+moeda(desconto)+'</div>':''}<div class="total">TOTAL: ${moeda(v.total)}</div><div style="margin-top:5px">Pagamento: ${forma}</div><div class="nf">SEM VALOR FISCAL</div><div class="rodape">Este comprovante não substitui documento fiscal.<br>Obrigado pela preferência!</div></body></html>`);
+</style></head><body><h1>SISTEMA DE VENDAS</h1><div class="sub">COMPROVANTE DE VENDA</div><div>Venda nº <b>${esc(v.numero)}</b><br>${esc(formatarDataVenda(v))}</div><div class="codigo-venda">${codigoVendaSvg}</div><div class="linha"></div><table>${linhas}</table><div class="linha"></div>${desconto>0?'<div>Desconto: '+moeda(desconto)+'</div>':''}<div class="total">TOTAL: ${moeda(v.total)}</div><div style="margin-top:5px">Pagamento: ${forma}</div><div class="nf">SEM VALOR FISCAL</div><div class="rodape">Este comprovante não substitui documento fiscal.<br>Obrigado pela preferência!</div></body></html>`);
   win.document.close();
   setTimeout(()=>win.print(),300);
 }
