@@ -339,7 +339,8 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
             <input id="buscaProdutoVenda" type="search" placeholder="🔎 Digite o nome do produto..." oninput="filtrarProdutosVenda()" autocomplete="off">
             <div class="scanner-campo">
               <input id="codigoBarrasVenda" class="campo-codigo-venda" type="text" inputmode="numeric" autocomplete="off" placeholder="📦 Digite ou leia o código de barras" onkeydown="if(event.key==='Enter'){buscarProdutoPorCodigoBarras();}">
-              <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras()">📷 Ler com câmera</button>
+              <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras()">📷 Ler código de barras</button>
+              <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras('qrCompra')">▦ Importar lista por QR Code</button>
             </div>
             <select id="produtoVenda"></select>
             <div id="produtoVendaStatus" class="pequeno" style="margin-top:6px">0 produto(s).</div>
@@ -485,7 +486,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 
 <div id="modalLeitorCodigo" class="modal oculto">
   <div class="caixa" style="width:min(700px,100%)">
-    <h2>📷 Leitor de código de barras</h2>
+    <h2 id="scannerTitulo">📷 Leitor de código de barras</h2>
     <p class="pequeno" id="scannerInstrucao">Aponte a câmera traseira para o código de barras do produto.</p>
     <div class="scanner-video-wrap">
       <video id="videoLeitorCodigo" playsinline muted></video>
@@ -945,13 +946,42 @@ async function abrirLeitorCodigoBarras(modo='venda'){
 
   modal.dataset.modo=modo;
   modal.classList.remove('oculto');
-  status.textContent=modo==='cadastro'
-    ? 'Aponte a câmera para o código do produto que será cadastrado...'
-    : 'Aponte a câmera para o código de barras...';
+  const titulo=document.getElementById('scannerTitulo');
+  const instrucao=document.getElementById('scannerInstrucao');
+  if(modo==='qrCompra'){
+    if(titulo)titulo.textContent='▦ Importar lista por QR Code';
+    if(instrucao)instrucao.textContent='Aponte a câmera para o QR Code impresso na lista de compras.';
+    status.textContent='Aguardando leitura do QR Code da lista de compras...';
+  }else{
+    if(titulo)titulo.textContent='📷 Leitor de código de barras';
+    if(instrucao)instrucao.textContent='Aponte a câmera traseira para o código de barras do produto.';
+    status.textContent=modo==='cadastro'?'Aponte a câmera para o código do produto que será cadastrado...':'Aponte a câmera para o código de barras...';
+  }
   scannerParando=false;
 
   const processarCodigo=async(codigo)=>{
     if(scannerParando || minhaSessao!==scannerSession || codigoJaProcessado || !codigo)return;
+    if(modo==='qrCompra'){
+      let dados;
+      try{dados=JSON.parse(String(codigo));}catch(e){status.textContent='Este QR Code não contém uma lista de compras válida.';return;}
+      if(!dados || dados.t!=='WILLIAN_COMPRA_V1' || !Array.isArray(dados.i)){status.textContent='QR Code incompatível. Gere novamente a lista pelo sistema.';return;}
+      const importados=[]; const naoEncontrados=[];
+      for(const linha of dados.i){
+        if(!Array.isArray(linha)||linha.length<2)continue;
+        const id=String(linha[0]); const qtd=Math.max(1,Math.trunc(Number(linha[1])||1));
+        const produto=produtos.find(x=>String(x.id)===id);
+        if(!produto){naoEncontrados.push(id);continue;}
+        const existente=carrinhoVenda.find(x=>String(x.id)===id && Number(x.preco)===0);
+        if(existente)existente.quantidade+=qtd;
+        else carrinhoVenda.push({id:produto.id,nome:produto.nome,preco:0,quantidade:qtd});
+        importados.push(produto.nome+' ('+qtd+')');
+      }
+      if(!importados.length){status.textContent='Nenhum produto da lista foi localizado neste cadastro.';return;}
+      codigoJaProcessado=true;scannerParando=true;fecharLeitorCodigoBarras();renderizarCarrinho();
+      const aviso=naoEncontrados.length?' '+naoEncontrados.length+' produto(s) não localizado(s) foram ignorados.':'';
+      mostrarMensagem('✓ '+importados.length+' produto(s) importado(s) para o carrinho, com preço R$ 0,00. Informe os preços manualmente antes de finalizar.'+aviso,'sucesso',6000);
+      return;
+    }
     codigo=normalizarCodigoBarras(codigo);
     if(!codigo)return;
 
@@ -1001,7 +1031,7 @@ async function abrirLeitorCodigoBarras(modo='venda'){
       const formatosSuportados=typeof BarcodeDetector.getSupportedFormats==='function'
         ? await BarcodeDetector.getSupportedFormats() : [];
       if(scannerParando || minhaSessao!==scannerSession)return;
-      const formatosDesejados=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar'];
+      const formatosDesejados=modo==='qrCompra'?['qr_code']:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar'];
       const formatos=formatosDesejados.filter(f=>formatosSuportados.includes(f));
       const detector=formatos.length ? new BarcodeDetector({formats}) : new BarcodeDetector();
       scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
@@ -1028,7 +1058,7 @@ async function abrirLeitorCodigoBarras(modo='venda'){
       return;
     }
 
-    throw new Error('Seu navegador não oferece um leitor de código de barras compatível.');
+    throw new Error(modo==='qrCompra'?'Seu navegador não oferece leitura de QR Code. Use um navegador atualizado ou HTTPS.':'Seu navegador não oferece um leitor de código de barras compatível.');
   }catch(e){
     if(minhaSessao!==scannerSession)return;
     console.error('Leitor:',e);
