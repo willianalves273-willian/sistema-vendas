@@ -270,6 +270,10 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 
   <div class="card">
     <h2>Produtos cadastrados</h2>
+    <div class="grid2" style="align-items:end;margin-bottom:12px">
+      <div><label for="buscaProdutosCadastro">Buscar produtos</label><input id="buscaProdutosCadastro" type="search" placeholder="Digite nome ou código de barras" oninput="filtrarProdutosCadastro()"></div>
+      <div class="pequeno" id="produtosPaginacaoInfo" aria-live="polite">Exibindo produtos</div>
+    </div>
     <div class="tabela-scroll">
       <table>
         <thead>
@@ -277,6 +281,13 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
         </thead>
         <tbody id="tabelaProdutos"></tbody>
       </table>
+    </div>
+    <div class="acoes" id="controlesPaginacaoProdutos" style="justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="secundario" type="button" onclick="irPaginaProdutos('inicio')">Início</button>
+      <button class="secundario" type="button" onclick="irPaginaProdutos('anterior')">Anterior</button>
+      <span id="produtosPaginaAtual" class="pequeno">Página 1 de 1</span>
+      <button class="secundario" type="button" onclick="irPaginaProdutos('proxima')">Próxima</button>
+      <button class="secundario" type="button" onclick="irPaginaProdutos('fim')">Fim</button>
     </div>
   </div>
 </section>
@@ -314,7 +325,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
     <h3>Produtos da lista</h3>
     <div id="comprasResumo" class="aviso">Nenhum item na lista.</div>
     <div class="acoes"><button class="secundario" onclick="imprimirEtiquetasCompras()">🖨️ Imprimir lista e códigos</button></div>
-    <div class="tabela-scroll"><table><thead><tr><th>Produto</th><th>Quantidade</th><th>Custo previsto</th><th>Código</th><th>Ações</th></tr></thead><tbody id="tabelaCompras"><tr><td colspan="5" class="vazio">Lista vazia.</td></tr></tbody></table></div>
+    <div class="tabela-scroll"><table><thead><tr><th>Produto</th><th>Quantidade</th><th>Preço de venda</th><th>Código</th><th>Ações</th></tr></thead><tbody id="tabelaCompras"><tr><td colspan="5" class="vazio">Lista vazia.</td></tr></tbody></table></div>
     <div class="acoes"><button onclick="registrarRecebimentoCompras()">✓ Registrar recebimento e atualizar estoque</button><button class="secundario" onclick="limparListaCompras()">Limpar lista</button></div>
   </div>
 </section>
@@ -361,7 +372,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 
   <div class="card venda-card-final">
     <div class="venda-card-titulo"><div><span class="passo">2</span><div><h3>Carrinho e pagamento</h3><small>Confira os itens e finalize a venda.</small></div></div><span class="contador-carrinho" id="contadorCarrinho">0 item(ns)</span></div>
-    <div id="carrinho"></div>
+    <div id="carrinho"></div><div id="statusRascunhoVenda" class="aviso pequeno">Rascunho entre aparelhos: aguardando conexão com a nuvem.</div>
     <hr>
     <h2>Subtotal: <span id="subtotalCarrinho">R$ 0,00</span></h2>
     <div class="grid2">
@@ -557,7 +568,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
-import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+import { getDatabase, ref, set, get, onValue, remove } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC6zgVT1M2MGd5xtHWS6WxH-iuhgPn292s",
@@ -573,7 +584,7 @@ try {
   const app = initializeApp(firebaseConfig);
   window.firebaseDB = getDatabase(app);
   window.firebaseProdutosRef = ref(window.firebaseDB, 'produtos');
-  window.firebaseAPI = { ref, set, get };
+  window.firebaseAPI = { ref, set, get, onValue, remove };
   window.firebasePronto = true;
 } catch (e) {
   console.error('Firebase:', e);
@@ -833,6 +844,20 @@ function normalizarCodigoBarras(valor){
   return String(valor||'').replace(/\D/g,'');
 }
 
+// Preço usado em vendas: prioriza campos explicitamente identificados como preço de venda.
+// 'personalizado' é o campo de custo e nunca deve ser usado no carrinho.
+function obterPrecoVendaProduto(produto){
+  if(!produto || typeof produto!=='object') return 0;
+  const camposVenda=['precoVenda','preco_venda','valorVenda','valor_venda','preco'];
+  for(const campo of camposVenda){
+    if(produto[campo]!==undefined && produto[campo]!==null && produto[campo]!== ''){
+      const valor=numero(produto[campo]);
+      if(Number.isFinite(valor)) return valor;
+    }
+  }
+  return 0;
+}
+
 function localizarProdutoPorCodigo(codigo){
   const alvo=normalizarCodigoBarras(codigo);
   if(!alvo) return null;
@@ -971,15 +996,16 @@ async function abrirLeitorCodigoBarras(modo='venda'){
         const id=String(linha[0]); const qtd=Math.max(1,Math.trunc(Number(linha[1])||1));
         const produto=produtos.find(x=>String(x.id)===id);
         if(!produto){naoEncontrados.push(id);continue;}
-        const existente=carrinhoVenda.find(x=>String(x.id)===id && Number(x.preco)===0);
+        const precoVenda=obterPrecoVendaProduto(produto);
+        const existente=carrinhoVenda.find(x=>String(x.id)===id && Number(x.preco)===precoVenda);
         if(existente)existente.quantidade+=qtd;
-        else carrinhoVenda.push({id:produto.id,nome:produto.nome,preco:0,quantidade:qtd});
+        else carrinhoVenda.push({id:produto.id,nome:produto.nome,preco:precoVenda,quantidade:qtd});
         importados.push(produto.nome+' ('+qtd+')');
       }
       if(!importados.length){status.textContent='Nenhum produto da lista foi localizado neste cadastro.';return;}
       codigoJaProcessado=true;scannerParando=true;fecharLeitorCodigoBarras();renderizarCarrinho();
       const aviso=naoEncontrados.length?' '+naoEncontrados.length+' produto(s) não localizado(s) foram ignorados.':'';
-      mostrarMensagem('✓ '+importados.length+' produto(s) importado(s) para o carrinho, com preço R$ 0,00. Informe os preços manualmente antes de finalizar.'+aviso,'sucesso',6000);
+      mostrarMensagem('✓ '+importados.length+' produto(s) importado(s) para o carrinho, com os preços cadastrados no sistema. Confira os valores antes de finalizar.'+aviso,'sucesso',6000);
       return;
     }
     codigo=normalizarCodigoBarras(codigo);
@@ -1245,12 +1271,61 @@ function atualizarTotaisVenda(){
 
   const contador=document.getElementById('contadorCarrinho');
   if(contador) contador.textContent=carrinhoVenda.reduce((s,x)=>s+numero(x.quantidade),0)+' item(ns)';
+  publicarRascunhoVenda('aberto');
 }
 
 function atualizarPagamento(){
   const parcelado=document.getElementById('parcelado').value==='sim';
   document.getElementById('campoParcelas').classList.toggle('oculto',!parcelado);
   atualizarTotaisVenda();
+}
+
+/* =========================================================
+   RASCUNHO DE VENDA COMPARTILHADO ENTRE CELULAR E COMPUTADOR
+   ========================================================= */
+const CHAVE_DISPOSITIVO_VENDA='sistema_vendas_dispositivo_v1';
+let dispositivoVendaId=localStorage.getItem(CHAVE_DISPOSITIVO_VENDA);
+if(!dispositivoVendaId){dispositivoVendaId='disp_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);localStorage.setItem(CHAVE_DISPOSITIVO_VENDA,dispositivoVendaId);}
+let recebendoRascunhoRemoto=false;
+let listenerRascunhoAtivo=false;
+let timerPublicarRascunho=null;
+function statusRascunho(texto,erro=false){const el=document.getElementById('statusRascunhoVenda');if(el){el.textContent=texto;el.style.background=erro?'#fef2f2':'#eff6ff';el.style.borderColor=erro?'#fecaca':'#bfdbfe';}}
+function dadosRascunhoVenda(estado='aberto'){
+  return {estado,origem:dispositivoVendaId,atualizadoEm:Date.now(),itens:carrinhoVenda.map(x=>({id:x.id,nome:x.nome,preco:numero(x.preco),quantidade:numero(x.quantidade)})),desconto:numero(document.getElementById('descontoVenda')?.value||0),formaPagamento:document.getElementById('formaPagamento')?.value||'Pix',parcelado:document.getElementById('parcelado')?.value||'nao',parcelas:numero(document.getElementById('parcelas')?.value||2)||2};
+}
+function publicarRascunhoVenda(estado='aberto'){
+  if(recebendoRascunhoRemoto||!window.firebasePronto||!window.firebaseAPI||!window.firebaseDB)return;
+  clearTimeout(timerPublicarRascunho);
+  timerPublicarRascunho=setTimeout(async()=>{
+    try{const {ref,set}=window.firebaseAPI;await set(ref(window.firebaseDB,'rascunhosVenda/atual'),dadosRascunhoVenda(estado));statusRascunho(estado==='finalizada'?'Venda finalizada. Rascunho encerrado na nuvem.':'✓ Rascunho salvo na nuvem. Outros aparelhos conectados receberão esta venda em andamento.');}
+    catch(e){statusRascunho('Não foi possível sincronizar o rascunho: '+e.message,true);}
+  },180);
+}
+function aplicarRascunhoRemoto(d){
+  if(!d||d.origem===dispositivoVendaId)return;
+  recebendoRascunhoRemoto=true;
+  try{
+    if(d.estado==='finalizada'||d.estado==='limpo'){
+      carrinhoVenda=[];
+      const desc=document.getElementById('descontoVenda');if(desc)desc.value='0';
+      renderizarCarrinho();statusRascunho('O rascunho foi encerrado em outro aparelho.');
+      return;
+    }
+    if(d.estado!=='aberto'||!Array.isArray(d.itens))return;
+    carrinhoVenda=d.itens.map(x=>({id:x.id,nome:String(x.nome||''),preco:numero(x.preco),quantidade:Math.max(1,numero(x.quantidade))}));
+    const desconto=document.getElementById('descontoVenda');if(desconto)desconto.value=String(numero(d.desconto));
+    const forma=document.getElementById('formaPagamento');if(forma&&d.formaPagamento)forma.value=d.formaPagamento;
+    const parcelado=document.getElementById('parcelado');if(parcelado&&d.parcelado)parcelado.value=d.parcelado;
+    const parcelas=document.getElementById('parcelas');if(parcelas)parcelas.value=String(d.parcelas||2);
+    if(typeof atualizarPagamento==='function')atualizarPagamento();
+    renderizarCarrinho();
+    statusRascunho('✓ Venda em andamento recebida de outro aparelho. Última atualização: '+new Date(d.atualizadoEm||Date.now()).toLocaleTimeString('pt-BR')+'.');
+  }finally{recebendoRascunhoRemoto=false;}
+}
+function iniciarSincronizacaoRascunhoVenda(){
+  if(listenerRascunhoAtivo||!window.firebasePronto||!window.firebaseAPI)return;
+  try{const {ref,onValue}=window.firebaseAPI;onValue(ref(window.firebaseDB,'rascunhosVenda/atual'),snap=>{if(snap.exists())aplicarRascunhoRemoto(snap.val());else statusRascunho('Nuvem conectada. Nenhum rascunho compartilhado no momento.');},err=>statusRascunho('Falha ao acompanhar rascunho: '+err.message,true));listenerRascunhoAtivo=true;statusRascunho('Conectado à nuvem. Aguardando alterações do outro aparelho.');}
+  catch(e){statusRascunho('Não foi possível ativar a sincronização: '+e.message,true);}
 }
 
 function renderizarCarrinho(){
@@ -1268,6 +1343,7 @@ function renderizarCarrinho(){
     `).join('');
   }
   atualizarTotaisVenda();
+  publicarRascunhoVenda('aberto');
   requestAnimationFrame(()=>{if(el)el.scrollTop=el.scrollHeight;});
 }
 
@@ -1317,6 +1393,7 @@ function registrarVenda(){
   document.getElementById('formaPagamento').value='Pix';
   atualizarPagamento();
   renderizarTudo();
+  publicarRascunhoVenda('finalizada');
   document.getElementById('produtoVenda').focus();
 }
 
@@ -1461,9 +1538,9 @@ function adicionarProdutoExistenteCompra(){
   const p=produtos.find(x=>String(x.id)===String(document.getElementById('compraProdutoExistente').value));
   const qtd=Math.max(1,Math.trunc(numero(document.getElementById('compraQtdExistente').value)));
   if(!p){mostrarMensagem('Selecione um produto cadastrado.','erro');return;}
-  const custo=numero(document.getElementById('compraCustoExistente').value)||numero(p.personalizado);
+  const precoVenda=obterPrecoVendaProduto(p);
   const item=compras.find(x=>String(x.produtoId)===String(p.id));
-  if(item){item.quantidade+=qtd;item.custoPrevisto=custo;}else compras.push({produtoId:p.id,quantidade:qtd,custoPrevisto:custo});
+  if(item){item.quantidade+=qtd;item.precoVenda=precoVenda;}else compras.push({produtoId:p.id,quantidade:qtd,precoVenda});
   salvarDados();renderizarCompras();mostrarMensagem('Produto adicionado à lista.');
 }
 function cadastrarNovoProdutoDaCompra(){
@@ -1473,7 +1550,7 @@ function cadastrarNovoProdutoDaCompra(){
   if(informado&&produtos.some(p=>String(p.codigoBarras||p.codigo||p.ean||'')===informado)){mostrarMensagem('Este código já está cadastrado.','erro');return;}
   const custo=numero(document.getElementById('compraNovoCusto').value), codigo=informado||gerarCodigoInterno();
   const p={id:novoId(),nome,codigoBarras:codigo,preco:Number(numero(document.getElementById('compraNovoPreco').value).toFixed(2)),personalizado:Number(custo.toFixed(2)),estoque_inteiro:0,'mínimo':0,codigoInterno:!informado};
-  produtos.push(p); compras.push({produtoId:p.id,quantidade:Math.max(1,Math.trunc(numero(document.getElementById('compraNovoQtd').value))),custoPrevisto:custo});
+  produtos.push(p); compras.push({produtoId:p.id,quantidade:Math.max(1,Math.trunc(numero(document.getElementById('compraNovoQtd').value))),precoVenda:obterPrecoVendaProduto(p)});
   salvarDados();renderizarTudo();renderizarCompras();
   ['compraNovoNome','compraNovoCodigo','compraNovoPreco','compraNovoCusto'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('compraNovoQtd').value='1';
@@ -1484,9 +1561,10 @@ function renderizarCompras(){
   if(!compras.length){tbody.innerHTML='<tr><td colspan="5" class="vazio">Lista vazia.</td></tr>';document.getElementById('comprasResumo').textContent='Nenhum item na lista.';return;}
   let total=0;
   tbody.innerHTML=compras.map((it,i)=>{const p=produtos.find(x=>String(x.id)===String(it.produtoId));if(!p)return '';
-    total+=numero(it.quantidade)*numero(it.custoPrevisto);return `<tr><td>${esc(p.nome)}</td><td>${numero(it.quantidade)}</td><td>${moeda(it.custoPrevisto)}</td><td>${esc(p.codigoBarras||p.codigo||p.ean||'—')}</td><td><button class="excluir" onclick="removerItemCompra(${i})">Remover</button></td></tr>`;
+    const precoVenda=obterPrecoVendaProduto(p); total+=numero(it.quantidade)*precoVenda;
+    return `<tr><td>${esc(p.nome)}</td><td>${numero(it.quantidade)}</td><td>${moeda(precoVenda)}</td><td>${esc(p.codigoBarras||p.codigo||p.ean||'—')}</td><td><button class="excluir" onclick="removerItemCompra(${i})">Remover</button></td></tr>`;
   }).join('');
-  document.getElementById('comprasResumo').textContent=compras.length+' item(ns) • Custo previsto: '+moeda(total);
+  document.getElementById('comprasResumo').textContent=compras.length+' item(ns) • Total pelo preço de venda: '+moeda(total);
 }
 function removerItemCompra(i){compras.splice(i,1);salvarDados();renderizarCompras();}
 function limparListaCompras(){if(!compras.length)return;if(!confirm('Limpar a lista? Os produtos cadastrados serão mantidos.'))return;compras=[];salvarDados();renderizarCompras();}
@@ -1552,19 +1630,34 @@ function mostrar(id){
   if(id==='relatorios') renderizarRelatorio();
 }
 
+let paginaProdutosAtual=1;
+const PRODUTOS_POR_PAGINA=20;
+function filtrarProdutosCadastro(){paginaProdutosAtual=1;renderizarProdutos();}
+function irPaginaProdutos(acao){
+  const termo=(document.getElementById('buscaProdutosCadastro')?.value||'').trim().toLocaleLowerCase('pt-BR');
+  const lista=produtos.filter(p=>!termo||String(p.nome||'').toLocaleLowerCase('pt-BR').includes(termo)||String(p.codigoBarras||p.codigo||p.ean||'').toLocaleLowerCase('pt-BR').includes(termo));
+  const totalPaginas=Math.max(1,Math.ceil(lista.length/PRODUTOS_POR_PAGINA));
+  if(acao==='inicio')paginaProdutosAtual=1;
+  else if(acao==='anterior')paginaProdutosAtual=Math.max(1,paginaProdutosAtual-1);
+  else if(acao==='proxima')paginaProdutosAtual=Math.min(totalPaginas,paginaProdutosAtual+1);
+  else if(acao==='fim')paginaProdutosAtual=totalPaginas;
+  renderizarProdutos();
+}
 function renderizarProdutos(){
   const tbody=document.getElementById('tabelaProdutos');
-
-  if(!produtos.length){
-    tbody.innerHTML='<tr><td colspan="7" class="vazio">Nenhum produto cadastrado.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML=produtos.map(p=>`
+  if(!tbody)return;
+  const termo=(document.getElementById('buscaProdutosCadastro')?.value||'').trim().toLocaleLowerCase('pt-BR');
+  const lista=produtos.filter(p=>!termo||String(p.nome||'').toLocaleLowerCase('pt-BR').includes(termo)||String(p.codigoBarras||p.codigo||p.ean||'').toLocaleLowerCase('pt-BR').includes(termo));
+  const totalPaginas=Math.max(1,Math.ceil(lista.length/PRODUTOS_POR_PAGINA));
+  paginaProdutosAtual=Math.min(Math.max(1,paginaProdutosAtual),totalPaginas);
+  const inicio=(paginaProdutosAtual-1)*PRODUTOS_POR_PAGINA;
+  const exibidos=lista.slice(inicio,inicio+PRODUTOS_POR_PAGINA);
+  if(!lista.length){tbody.innerHTML='<tr><td colspan="7" class="vazio">Nenhum produto encontrado.</td></tr>';}
+  else tbody.innerHTML=exibidos.map(p=>`
     <tr>
       <td>${esc(p.nome)}</td>
       <td>${esc(p.codigoBarras||p.codigo||p.ean||'—')}</td>
-      <td>${moeda(p.preco)}</td>
+      <td>${moeda(obterPrecoVendaProduto(p))}</td>
       <td>${moeda(p.personalizado)}</td>
       <td>${numero(p.estoque_inteiro)}</td>
       <td>${numero(p['mínimo'])}</td>
@@ -1574,6 +1667,12 @@ function renderizarProdutos(){
       </td>
     </tr>
   `).join('');
+  const info=document.getElementById('produtosPaginacaoInfo');
+  if(info)info.textContent=lista.length?`Exibindo ${inicio+1} a ${Math.min(inicio+PRODUTOS_POR_PAGINA,lista.length)} de ${lista.length} produto(s)`:'0 produtos';
+  const pagina=document.getElementById('produtosPaginaAtual');
+  if(pagina)pagina.textContent=`Página ${paginaProdutosAtual} de ${totalPaginas}`;
+  const controles=document.getElementById('controlesPaginacaoProdutos');
+  if(controles)controles.style.display=lista.length>PRODUTOS_POR_PAGINA?'flex':'none';
 }
 
 function obterItensVenda(v){
@@ -1901,6 +2000,7 @@ async function iniciarSincronizacaoFirebase(){
   try{
     if(!window.firebasePronto) { atualizarStatusFirebaseInicial('● Firebase não inicializado.'); return; }
     const r=await firebaseCarregarDados();
+    iniciarSincronizacaoRascunhoVenda();
     console.log('Firebase inicializado:',r);
   }catch(e){
     console.warn('Sincronização inicial com Firebase:',e);
