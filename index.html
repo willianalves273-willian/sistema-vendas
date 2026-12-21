@@ -257,6 +257,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
           <button type="button" class="cadastro-camera" onclick="abrirLeitorCodigoBarras('cadastro')">📷 Ler</button>
         </div>
       </div>
+      <div><label>Categoria</label><input id="novoCategoria" placeholder="Ex.: Mercearia, Bebidas, Limpeza"></div>
       <div><label>Preço de venda</label><input id="novoPreco" type="number" step="0.01" min="0" placeholder="0,00"></div>
       <div><label>Custo / personalizado</label><input id="novoCusto" type="number" step="0.01" min="0" placeholder="0,00"></div>
       <div><label>Estoque</label><input id="novoEstoque" type="number" step="1" min="0" value="0"></div>
@@ -449,7 +450,10 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
 
 <section id="estoque" class="pagina oculto">
   <div class="card">
-    <h2>Estoque</h2>
+    <h2>📦 Estoque por categoria</h2>
+    <p class="pequeno">Escolha uma categoria para visualizar os produtos correspondentes.</p>
+    <div id="estoqueCategorias" class="acoes" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px"></div>
+    <div id="estoqueResumoCategoria" class="pequeno" style="margin-bottom:10px"></div>
     <div class="tabela-scroll">
       <table>
         <thead><tr><th>Produto</th><th>Estoque</th><th>Mínimo</th><th>Situação</th></tr></thead>
@@ -574,6 +578,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
     <input type="hidden" id="editId">
     <label>Produto</label><input id="editNome">
     <label>Código de barras</label><input id="editCodigoBarras" inputmode="numeric" autocomplete="off" placeholder="Código de barras">
+    <label>Categoria</label><input id="editCategoria" placeholder="Ex.: Mercearia, Bebidas, Limpeza">
     <label>Preço de venda</label><input id="editPreco" type="number" step="0.01" min="0">
     <label>Custo / personalizado</label><input id="editCusto" type="number" step="0.01" min="0">
     <label>Estoque atual</label><input id="editEstoque" type="number" step="1" min="0">
@@ -629,6 +634,7 @@ let vendas=[];
 let compras=[];
 let carrinhoVenda=[];
 let logoFornecedorCompra=localStorage.getItem('sistema_vendas_logo_fornecedor')||'';
+let categoriaEstoqueSelecionada='Todas';
 let carregando=false;
 
 /* =========================================================
@@ -747,6 +753,7 @@ function carregarDados(silencioso=false){
    ========================================================= */
 function limparFormularioProduto(){
   document.getElementById('novoNome').value='';
+  document.getElementById('novoCategoria').value='';
   document.getElementById('novoCodigoBarras').value='';
   document.getElementById('novoPreco').value='';
   document.getElementById('novoCusto').value='';
@@ -758,7 +765,7 @@ function cadastrarProduto(){
   const nome=document.getElementById('novoNome').value.trim();
   if(!nome){mostrarMensagem('Informe o nome do produto.','erro');return;}
   const dados={
-    id:novoId(),nome,codigoBarras:String(document.getElementById('novoCodigoBarras').value||'').replace(/\D/g,''),
+    id:novoId(),nome,categoria:String(document.getElementById('novoCategoria').value||'Geral').trim()||'Geral',codigoBarras:String(document.getElementById('novoCodigoBarras').value||'').replace(/\D/g,''),
     preco:Number(numero(document.getElementById('novoPreco').value).toFixed(2)),
     personalizado:Number(numero(document.getElementById('novoCusto').value).toFixed(2)),
     estoque_inteiro:Math.max(0,Math.trunc(numero(document.getElementById('novoEstoque').value))),
@@ -776,6 +783,7 @@ function abrirEdicao(id){
   if(!p)return;
   document.getElementById('editId').value=p.id;
   document.getElementById('editNome').value=p.nome||'';
+  document.getElementById('editCategoria').value=p.categoria||'Geral';
   document.getElementById('editCodigoBarras').value=p.codigoBarras||p.codigo||p.ean||'';
   document.getElementById('editPreco').value=numero(p.preco).toFixed(2);
   document.getElementById('editCusto').value=numero(p.personalizado).toFixed(2);
@@ -790,6 +798,7 @@ function salvarEdicao(){
   const nome=document.getElementById('editNome').value.trim();
   if(!p||!nome){mostrarMensagem('Dados do produto incompletos.','erro');return;}
   p.nome=nome;
+  p.categoria=String(document.getElementById('editCategoria').value||'Geral').trim()||'Geral';
   p.codigoBarras=String(document.getElementById('editCodigoBarras').value||'').replace(/\D/g,'');
   p.preco=Number(numero(document.getElementById('editPreco').value).toFixed(2));
   p.personalizado=Number(numero(document.getElementById('editCusto').value).toFixed(2));
@@ -1784,28 +1793,45 @@ function renderizarVendas(){
   }).join('');
 }
 
+function iconeCategoriaEstoque(nome){
+  const n=String(nome||'').toLocaleLowerCase('pt-BR');
+  if(/bebid|água|agua|suco|refriger/.test(n))return '🥤';
+  if(/limpez|higien|deterg|sabão|sabao|amaciante/.test(n))return '🧹';
+  if(/alimento|mercearia|comida|mantimento|massa|grão|grao/.test(n))return '🛒';
+  if(/carne|açoug|acoug|frango|linguiça|linguica/.test(n))return '🥩';
+  if(/hort|frut|verd|legum/.test(n))return '🥬';
+  if(/ higiene|beleza|cosm|perfum|shampoo/.test(n))return '🧴';
+  if(/papel|escrit|caderno/.test(n))return '📚';
+  if(/ração|racao|pet|animal/.test(n))return '🐾';
+  return '📦';
+}
+function selecionarCategoriaEstoque(categoria){
+  categoriaEstoqueSelecionada=categoria;
+  renderizarEstoque();
+}
 function renderizarEstoque(){
   const tbody=document.getElementById('tabelaEstoque');
-
+  const menu=document.getElementById('estoqueCategorias');
+  const resumo=document.getElementById('estoqueResumoCategoria');
+  if(!tbody)return;
   if(!produtos.length){
-    tbody.innerHTML='<tr><td colspan="4" class="vazio">Nenhum produto.</td></tr>';
+    if(menu)menu.innerHTML='';
+    tbody.innerHTML='<tr><td colspan="4" class="vazio">Nenhum produto cadastrado.</td></tr>';
+    if(resumo)resumo.textContent='';
     return;
   }
-
-  tbody.innerHTML=produtos.map(p=>{
-    const e=numero(p.estoque_inteiro);
-    const m=numero(p['mínimo']);
+  const categorias=[...new Set(produtos.map(p=>String(p.categoria||'Geral').trim()||'Geral'))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  if(!categorias.includes(categoriaEstoqueSelecionada)&&categoriaEstoqueSelecionada!=='Todas')categoriaEstoqueSelecionada='Todas';
+  const botoes=[{nome:'Todas',icone:'🗂️',qtd:produtos.length},...categorias.map(c=>({nome:c,icone:iconeCategoriaEstoque(c),qtd:produtos.filter(p=>(String(p.categoria||'Geral').trim()||'Geral')===c).length}))];
+  if(menu)menu.innerHTML=botoes.map(b=>`<button type="button" onclick="selecionarCategoriaEstoque('${esc(b.nome).replace(/'/g,"\\\\'")}')" style="border:1px solid ${categoriaEstoqueSelecionada===b.nome?'#1d4ed8':'#d1d5db'};background:${categoriaEstoqueSelecionada===b.nome?'#dbeafe':'#fff'};color:#1f2937;border-radius:12px;padding:10px 13px;font-weight:700">${b.icone} ${esc(b.nome)} <span style="opacity:.7">(${b.qtd})</span></button>`).join('');
+  const lista=categoriaEstoqueSelecionada==='Todas'?produtos:produtos.filter(p=>(String(p.categoria||'Geral').trim()||'Geral')===categoriaEstoqueSelecionada);
+  const unidades=lista.reduce((s,p)=>s+numero(p.estoque_inteiro),0);
+  if(resumo)resumo.textContent=`${categoriaEstoqueSelecionada==='Todas'?'Todas as categorias':categoriaEstoqueSelecionada}: ${lista.length} produto(s) • ${unidades} unidade(s) em estoque`;
+  tbody.innerHTML=lista.map(p=>{
+    const e=numero(p.estoque_inteiro),m=numero(p['mínimo']);
     const situacao=e<=0?'SEM ESTOQUE':(e<=m?'REPOR':'NORMAL');
-
-    return `
-      <tr>
-        <td>${esc(p.nome)}</td>
-        <td>${e}</td>
-        <td>${m}</td>
-        <td>${situacao}</td>
-      </tr>
-    `;
-  }).join('');
+    return `<tr><td>${iconeCategoriaEstoque(p.categoria||'Geral')} ${esc(p.nome)}<div class="pequeno">${esc(p.categoria||'Geral')}</div></td><td>${e}</td><td>${m}</td><td>${situacao}</td></tr>`;
+  }).join('')||'<tr><td colspan="4" class="vazio">Nenhum produto nesta categoria.</td></tr>';
 }
 
 function resumoPagamentos(){
@@ -1889,32 +1915,61 @@ function imprimirCupomUltimaVenda(){
 
 function imprimirCupomVenda(id){
   const v=vendas.find(x=>String(x.id)===String(id));
-  if(!v){ mostrarMensagem('Venda não encontrada.','erro'); return; }
-  const win=window.open('','_blank','width=420,height=720');
-  if(!win){ alert('O navegador bloqueou a impressão. Permita pop-ups para este sistema.'); return; }
+  if(!v){mostrarMensagem('Venda não encontrada.','erro');return;}
+  const win=window.open('','_blank','width=420,height=760');
+  if(!win){alert('O navegador bloqueou a impressão. Permita pop-ups para este sistema.');return;}
   const itens=obterItensVenda(v);
-  const linhas=itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="q">${numero(i.quantidade)}</td><td class="v">${moeda(numero(i.preco)*numero(i.quantidade))}</td></tr>`).join('');
+  const linhas=itens.map(i=>`<tr><td class="produto">${esc(i.nome)}</td><td class="q">${numero(i.quantidade)}</td><td class="v">${moeda(numero(i.preco)*numero(i.quantidade))}</td></tr>`).join('');
   const desconto=numero(v.desconto);
   const forma=esc(v.texto_pagamento||v.forma_pagamento||v.pagamento||'-');
-  win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Cupom ${esc(v.numero)}</title><style>
-  @page{size:58mm auto;margin:0} 
-  *{box-sizing:border-box}
-  html,body{width:58mm;margin:0;padding:0}
-  body{font-family:Arial,sans-serif;width:48mm;margin:0 auto;padding:2mm 0;color:#111;font-size:11px}
-  h1{text-align:center;font-size:16px;margin:0 0 3px}
-  .sub{text-align:center;font-size:10px;color:#555;margin-bottom:8px}
-  .linha{border-top:1px dashed #555;margin:7px 0}
+  const numeroVenda=String(v.numero??'').trim();
+  win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cupom ${esc(numeroVenda)}</title>
+  <style>
+  @page{size:58mm auto;margin:0}
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{width:58mm;margin:0;padding:0;background:#fff;color:#000}
+  body{font-family:Arial,Helvetica,sans-serif;width:52mm;margin:0 auto;padding:3mm 0 4mm;font-size:10px;line-height:1.3}
+  .cabecalho{text-align:center;padding:0 0 7px;margin-bottom:7px;border-bottom:1px solid #000}
+  .marca{font-size:15px;font-weight:800;letter-spacing:.5px;margin:0 0 2px}
+  .sub{font-size:9px;font-weight:600;letter-spacing:.7px;margin:0}
+  .dados{font-size:10px;line-height:1.5;margin:5px 0 7px}
+  .dados strong{font-size:12px}
   table{width:100%;border-collapse:collapse;table-layout:fixed}
-  td{padding:3px 0;vertical-align:top;overflow-wrap:anywhere}
-  .q{width:20px;text-align:center}
+  thead th{font-size:9px;text-align:left;border-bottom:1px solid #000;padding:4px 0}
+  td{padding:4px 0;vertical-align:top;border-bottom:1px dotted #999}
+  .produto{width:auto;overflow-wrap:anywhere;padding-right:3px}
+  .q{width:25px;text-align:center}
   .v{width:62px;text-align:right;white-space:nowrap}
-  .total{font-size:16px;font-weight:bold;text-align:right;margin-top:6px;overflow-wrap:anywhere}
-  .rodape{text-align:center;font-size:10px;margin-top:10px;line-height:1.35}
-  .nf{font-weight:bold;text-align:center;border:1px solid #222;padding:4px;margin-top:8px}
-  @media print{button{display:none}}
-</style></head><body><h1>SISTEMA DE VENDAS</h1><div class="sub">COMPROVANTE DE VENDA</div><div>Venda nº <b>${esc(v.numero)}</b><br>${esc(formatarDataVenda(v))}</div><div class="linha"></div><table>${linhas}</table><div class="linha"></div>${desconto>0?'<div>Desconto: '+moeda(desconto)+'</div>':''}<div class="total">TOTAL: ${moeda(v.total)}</div><div style="margin-top:5px">Pagamento: ${forma}</div><div class="nf">SEM VALOR FISCAL</div><div class="rodape">Este comprovante não substitui documento fiscal.<br>Obrigado pela preferência!</div></body></html>`);
+  .totais{border-top:1px solid #000;margin-top:6px;padding-top:5px}
+  .desconto{display:flex;justify-content:space-between;font-size:10px;margin:2px 0}
+  .total{font-size:16px;font-weight:800;text-align:right;margin-top:5px}
+  .pagamento{font-size:10px;margin-top:6px}
+  .nf{font-weight:800;text-align:center;border:1px solid #000;padding:4px;margin-top:9px;font-size:10px}
+  .barcode-area{text-align:center;margin:10px 0 3px;padding-top:7px;border-top:1px solid #000}
+  #codigoVenda{display:block;width:46mm;height:15mm;margin:0 auto}
+  .numero-codigo{font-size:9px;letter-spacing:1px;font-weight:700;margin-top:2px}
+  .rodape{text-align:center;font-size:9px;margin-top:7px;line-height:1.35}
+  @media print{button{display:none!important}body{margin:0 auto}}
+  </style></head><body>
+  <header class="cabecalho"><div class="marca">COMPROVANTE DE VENDA</div><p class="sub">SISTEMA DE VENDAS</p></header>
+  <div class="dados">Venda nº <strong>${esc(numeroVenda)}</strong><br>${esc(formatarDataVenda(v))}</div>
+  <table><thead><tr><th>Produto</th><th class="q">Qtd.</th><th class="v">Total</th></tr></thead><tbody>${linhas}</tbody></table>
+  <div class="totais">${desconto>0?`<div class="desconto"><span>Desconto</span><b>${moeda(desconto)}</b></div>`:''}<div class="total">TOTAL: ${moeda(v.total)}</div></div>
+  <div class="pagamento">Pagamento: ${forma}</div>
+  <div class="nf">SEM VALOR FISCAL</div>
+  <div class="barcode-area"><svg id="codigoVenda"></svg><div class="numero-codigo">VENDA Nº ${esc(numeroVenda)}</div></div>
+  <div class="rodape">Este comprovante não substitui documento fiscal.<br>Obrigado pela preferência!</div>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
+  <script>
+  window.onload=function(){
+    try{
+      if(!window.JsBarcode)throw new Error('Biblioteca de código de barras indisponível.');
+      JsBarcode('#codigoVenda',${JSON.stringify(numeroVenda)},{format:'CODE128',displayValue:false,width:2,height:48,margin:0,lineColor:'#000',background:'#fff'});
+      setTimeout(function(){window.focus();window.print();},350);
+    }catch(e){document.getElementById('codigoVenda').outerHTML='<p style="font-size:9px">Código de barras indisponível. Número da venda: ${esc(numeroVenda)}</p>';setTimeout(function(){window.focus();window.print();},350);}
+  };
+  <\/script></body></html>`);
   win.document.close();
-  setTimeout(()=>win.print(),300);
 }
 
 function imprimirRelatorio(){
@@ -1971,126 +2026,4 @@ async function firebaseSincronizarDados(){
 }
 
 async function firebaseCarregarDados(){
-  if(!window.firebasePronto || !window.firebaseAPI) throw new Error('Firebase não foi inicializado.');
-  const {ref,get,set}=window.firebaseAPI;
-  const snap=await get(ref(window.firebaseDB,FIREBASE_CAMINHO));
-
-  if(snap.exists()) {
-    const v=snap.val()||{};
-    const produtosCloud=Array.isArray(v.produtos)?v.produtos:[];
-    const vendasCloud=Array.isArray(v.vendas)?v.vendas:[];
-    const comprasCloud=Array.isArray(v.compras)?v.compras:[];
-    if(produtosCloud.length || vendasCloud.length || comprasCloud.length) {
-      window._firebaseCarregando=true;
-      produtos=JSON.parse(JSON.stringify(produtosCloud));
-      vendas=JSON.parse(JSON.stringify(vendasCloud));
-      compras=JSON.parse(JSON.stringify(comprasCloud));
-      carrinhoVenda=[];
-      const pacote=JSON.stringify({produtos,vendas,compras});
-      localStorage.setItem(CHAVE_DADOS,pacote);
-      _assinaturaDados=pacote;
-      window._firebaseCarregando=false;
-      renderizarTudo();
-      atualizarStatusFirebaseInicial('☁️ Firebase carregado: '+produtos.length+' produtos / '+vendas.length+' vendas.');
-      return {carregado:true,produtos:produtos.length,vendas:vendas.length};
-    }
-  }
-
-  // Primeira inicialização: mantém os dados locais e cria a cópia central.
-  await firebaseSincronizarDados();
-  return {carregado:false,produtos:produtos.length,vendas:vendas.length};
-}
-
-async function firebaseTestarConexao(){
-  const st=document.getElementById('firebaseStatus'), out=document.getElementById('firebaseResultado');
-  try{
-    if(!window.firebasePronto || !window.firebaseAPI) throw new Error('Firebase não foi inicializado.');
-    const {ref,get}=window.firebaseAPI;
-    const snap=await get(ref(window.firebaseDB,FIREBASE_CAMINHO));
-    st.textContent='● Firebase conectado e acessível.';
-    out.textContent='✅ CONEXÃO FUNCIONOU!\n\nCaminho /'+FIREBASE_CAMINHO+' acessível.\nProdutos: '+(snap.exists()?((snap.val().produtos||[]).length):0)+'\nVendas: '+(snap.exists()?((snap.val().vendas||[]).length):0);
-  }catch(e){
-    st.textContent='● Erro na conexão com o Firebase.';
-    out.textContent='❌ ERRO: '+e.message;
-  }
-}
-
-async function firebaseEnviarProdutos(){
-  const st=document.getElementById('firebaseStatus'), out=document.getElementById('firebaseResultado');
-  try{
-    await firebaseSincronizarDados();
-    st.textContent='● Dados locais sincronizados com o Firebase.';
-    out.textContent='✅ SINCRONIZAÇÃO FUNCIONOU!\n\nProdutos enviados: '+produtos.length+'\nVendas enviadas: '+vendas.length+'\nCaminho: /'+FIREBASE_CAMINHO+'\n\nOs dados locais continuam preservados.';
-  }catch(e){
-    st.textContent='● Erro ao sincronizar.';
-    out.textContent='❌ ERRO AO ENVIAR: '+e.message;
-  }
-}
-
-async function firebaseLerProdutos(){
-  const st=document.getElementById('firebaseStatus'), out=document.getElementById('firebaseResultado');
-  try{
-    const r=await firebaseCarregarDados();
-    st.textContent='● Leitura e sincronização do Firebase funcionaram.';
-    out.textContent='✅ LEITURA FUNCIONOU!\n\nProdutos encontrados: '+r.produtos+'\nVendas encontradas: '+r.vendas+'\nCaminho: /'+FIREBASE_CAMINHO+'\n\nOs dados locais foram atualizados com a cópia central.';
-  }catch(e){
-    st.textContent='● Erro ao ler produtos.';
-    out.textContent='❌ ERRO AO LER: '+e.message;
-  }
-}
-
-function atualizarStatusFirebaseInicial(texto){
-  const st=document.getElementById('firebaseStatus');
-  if(!st)return;
-  st.textContent=texto || (window.firebasePronto?'● Firebase inicializado. Pronto para sincronizar.':'● Firebase não inicializado.');
-}
-
-async function iniciarSincronizacaoFirebase(){
-  try{
-    if(!window.firebasePronto) { atualizarStatusFirebaseInicial('● Firebase não inicializado.'); return; }
-    const r=await firebaseCarregarDados();
-    iniciarSincronizacaoRascunhoVenda();
-    console.log('Firebase inicializado:',r);
-  }catch(e){
-    console.warn('Sincronização inicial com Firebase:',e);
-    atualizarStatusFirebaseInicial('● Sistema local funcionando; sincronização Firebase indisponível.');
-  }
-}
-
-window.addEventListener('load',()=>setTimeout(iniciarSincronizacaoFirebase,300));
-
-/* =========================================================
-   ATUALIZAÇÃO AUTOMÁTICA DO ARMAZENAMENTO LOCAL
-   ========================================================= */
-let _assinaturaDados='';
-function assinaturaAtual(){
-  try{return JSON.stringify({produtos,vendas});}catch(e){return '';}
-}
-function sincronizarAutomaticamente(){
-  try{
-    const bruto=localStorage.getItem(CHAVE_DADOS);
-    if(!bruto)return;
-    const assinatura=bruto;
-    if(assinatura!==_assinaturaDados){
-      const dados=JSON.parse(bruto);
-      produtos=Array.isArray(dados.produtos)?dados.produtos:[];
-      vendas=Array.isArray(dados.vendas)?dados.vendas:[];
-      _assinaturaDados=assinatura;
-      renderizarTudo();
-    }
-  }catch(e){console.warn('Atualização automática:',e);}
-}
-window.addEventListener('storage',function(e){
-  if(e.key===CHAVE_DADOS) sincronizarAutomaticamente();
-});
-window.addEventListener('focus',sincronizarAutomaticamente);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)sincronizarAutomaticamente();});
-setInterval(sincronizarAutomaticamente,1000);
-
-/* =========================================================
-   INICIALIZAÇÃO
-   ========================================================= */
-carregarDados(false);
-</script>
-</body>
-</html>
+  if(!window.firebasePronto || !window.firebaseAPI) throw new Error('Firebase não foi 
