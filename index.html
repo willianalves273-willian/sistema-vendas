@@ -318,7 +318,13 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
       <div><label>Custo previsto (opcional)</label><input id="compraNovoCusto" type="number" min="0" step="0.01" placeholder="0,00"></div>
       <div><label>Quantidade para comprar</label><input id="compraNovoQtd" type="number" min="1" step="1" value="1"></div>
     </div>
-    <div class="acoes"><button onclick="cadastrarNovoProdutoDaCompra()">Cadastrar produto e adicionar</button></div>
+    <div class="acoes" style="align-items:end;gap:10px;flex-wrap:wrap">
+      <button type="button" onclick="cadastrarNovoProdutoDaCompra()">Cadastrar produto e adicionar</button>
+      <div style="display:flex;gap:6px;align-items:end;flex:1;min-width:240px">
+        <div style="flex:1"><label for="buscaProdutoCompra">Procurar produto cadastrado</label><input id="buscaProdutoCompra" type="search" placeholder="Nome ou código de barras"></div>
+        <button type="button" class="secundario" onclick="buscarProdutoNaCompra()">🔎 Procurar produto</button>
+      </div>
+    </div>
     <p class="pequeno">O produto será salvo no cadastro geral imediatamente. O estoque permanecerá zerado até registrar o recebimento.</p>
   </div>
   <div class="card">
@@ -352,6 +358,7 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
               <input id="codigoBarrasVenda" class="campo-codigo-venda" type="text" inputmode="numeric" autocomplete="off" placeholder="📦 Digite ou leia o código de barras" onkeydown="if(event.key==='Enter'){buscarProdutoPorCodigoBarras();}">
               <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras()">📷 Ler código de barras</button>
               <button type="button" class="botao-camera" onclick="abrirLeitorCodigoBarras('qrCompra')">▦ Importar lista por QR Code</button>
+              <button type="button" class="botao-camera" onclick="abrirEditorPrecosQr()">✏️ Alterar preço QR Code</button>
             </div>
             <select id="produtoVenda"></select>
             <div id="produtoVendaStatus" class="pequeno" style="margin-top:6px">0 produto(s).</div>
@@ -506,6 +513,18 @@ th{background:linear-gradient(135deg,#e8f5f0,#eaf1ff);color:#163b46}
     <div id="scannerStatus" class="scanner-status">Preparando a câmera...</div>
     <div class="scanner-acoes">
       <button type="button" class="secundario" onclick="fecharLeitorCodigoBarras()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalPrecosQr" class="modal oculto">
+  <div class="caixa" style="width:min(760px,100%);max-height:90vh;overflow:auto">
+    <h2>✏️ Conferir e alterar preços do carrinho</h2>
+    <p class="pequeno">Confira todos os produtos importados pelo QR Code. Altere somente os preços necessários e salve para atualizar o carrinho e o rascunho compartilhado.</p>
+    <div class="tabela-scroll"><table><thead><tr><th>Produto</th><th>Quantidade</th><th>Preço unitário (R$)</th><th>Subtotal</th></tr></thead><tbody id="tabelaPrecosQr"></tbody></table></div>
+    <div class="acoes" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" class="secundario" onclick="fecharEditorPrecosQr()">Cancelar</button>
+      <button type="button" onclick="salvarPrecosQr()">Salvar preços no carrinho</button>
     </div>
   </div>
 </div>
@@ -1230,6 +1249,24 @@ function alterarPrecoLancamento(){
   mostrarMensagem('Preço do lançamento nº '+(indice+1)+' alterado.','sucesso');
 }
 
+function abrirEditorPrecosQr(){
+  if(!carrinhoVenda.length){mostrarMensagem('Importe uma lista por QR Code ou adicione produtos ao carrinho primeiro.','erro');return;}
+  const corpo=document.getElementById('tabelaPrecosQr');
+  corpo.innerHTML=carrinhoVenda.map((item,i)=>`<tr><td>${esc(item.nome)}</td><td>${numero(item.quantidade)}</td><td><input type="number" min="0" step="0.01" inputmode="decimal" id="precoQr_${i}" value="${Number(item.preco||0).toFixed(2)}" style="min-width:110px;width:100%"></td><td id="subtotalQr_${i}">${moeda(numero(item.preco)*numero(item.quantidade))}</td></tr>`).join('');
+  carrinhoVenda.forEach((item,i)=>{const input=document.getElementById('precoQr_'+i);input?.addEventListener('input',()=>{const v=Math.max(0,Number(String(input.value).replace(',','.'))||0);const sub=document.getElementById('subtotalQr_'+i);if(sub)sub.textContent=moeda(v*numero(item.quantidade));});});
+  document.getElementById('modalPrecosQr').classList.remove('oculto');
+}
+function fecharEditorPrecosQr(){document.getElementById('modalPrecosQr')?.classList.add('oculto');}
+function salvarPrecosQr(){
+  for(let i=0;i<carrinhoVenda.length;i++){
+    const campo=document.getElementById('precoQr_'+i);if(!campo)continue;
+    const texto=String(campo.value).trim().replace(',','.');
+    if(texto===''||!Number.isFinite(Number(texto))||Number(texto)<0){mostrarMensagem('Informe um preço válido para '+carrinhoVenda[i].nome+'.','erro');campo.focus();return;}
+    carrinhoVenda[i].preco=Number(Number(texto).toFixed(2));
+  }
+  fecharEditorPrecosQr();renderizarCarrinho();mostrarMensagem('Preços atualizados no carrinho e no rascunho compartilhado.','sucesso');
+}
+
 function totalCarrinho(){
   return carrinhoVenda.reduce((s,x)=>s+(x.preco*x.quantidade),0);
 }
@@ -1534,6 +1571,18 @@ function atualizarSelectCompras(){
   s.innerHTML='<option value="">Selecione um produto</option>'+produtos.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
   if(produtos.some(p=>String(p.id)===atual))s.value=atual;
 }
+function buscarProdutoNaCompra(){
+  const campo=document.getElementById('buscaProdutoCompra');
+  const termo=String(campo?.value||'').trim().toLocaleLowerCase('pt-BR');
+  const select=document.getElementById('compraProdutoExistente');
+  if(!termo){atualizarSelectCompras();select?.focus();mostrarMensagem('Digite o nome ou código do produto que deseja procurar.','erro');return;}
+  const encontrados=produtos.filter(p=>String(p.nome||'').toLocaleLowerCase('pt-BR').includes(termo)||String(p.codigoBarras||p.codigo||p.ean||'').toLocaleLowerCase('pt-BR').includes(termo));
+  if(!encontrados.length){mostrarMensagem('Nenhum produto encontrado. Você pode cadastrá-lo ao lado.','erro');return;}
+  select.innerHTML='<option value="">Selecione o produto encontrado</option>'+encontrados.sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} — ${esc(p.codigoBarras||p.codigo||p.ean||'sem código')}</option>`).join('');
+  if(encontrados.length===1){select.value=String(encontrados[0].id);document.getElementById('compraQtdExistente')?.focus();}
+  mostrarMensagem(encontrados.length+' produto(s) encontrado(s). Selecione na lista e clique em Adicionar à lista.','sucesso');
+}
+
 function adicionarProdutoExistenteCompra(){
   const p=produtos.find(x=>String(x.id)===String(document.getElementById('compraProdutoExistente').value));
   const qtd=Math.max(1,Math.trunc(numero(document.getElementById('compraQtdExistente').value)));
