@@ -269,6 +269,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(37,99,235,.18);bo
   <button onclick="imprimirVendas()">🖨️ Imprimir</button>
   <button onclick="mostrar('backup')">💾 Backup / Restaurar</button>
   <button onclick="mostrar('firebase')">☁️ Firebase</button>
+  <button onclick="mostrar('configImpressao')">⚙️ Impressão</button>
 </nav>
 
 <div id="mensagem" class="mensagem"></div>
@@ -544,6 +545,24 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(37,99,235,.18);bo
   </div>
 </section>
 
+<section id="configImpressao" class="pagina oculto">
+  <div class="card">
+    <h2>⚙️ Configurações de impressão</h2>
+    <p>Personalize o cupom térmico. As preferências ficam salvas neste navegador e não alteram produtos nem vendas.</p>
+    <div class="grid2">
+      <div><label for="impressaoLargura">Largura do papel</label><select id="impressaoLargura" onchange="salvarConfigImpressao()"><option value="58">58 mm</option><option value="80">80 mm</option></select></div>
+      <div><label for="impressaoFonte">Tamanho da letra</label><select id="impressaoFonte" onchange="salvarConfigImpressao()"><option value="10">Pequena (10 px)</option><option value="11">Normal (11 px)</option><option value="12">Grande (12 px)</option><option value="13">Muito grande (13 px)</option></select></div>
+      <div><label for="impressaoMargem">Margem do cupom</label><select id="impressaoMargem" onchange="salvarConfigImpressao()"><option value="1">Estreita</option><option value="3">Normal</option><option value="5">Ampla</option></select></div>
+      <div><label for="impressaoNegrito">Destaque dos produtos e valores</label><select id="impressaoNegrito" onchange="salvarConfigImpressao()"><option value="forte">Texto reforçado (recomendado)</option><option value="normal">Texto normal</option></select></div>
+    </div>
+    <div style="margin-top:14px"><label><input id="impressaoAuto" type="checkbox" style="width:auto;margin-right:8px" onchange="salvarConfigImpressao()"> Emitir cupom automaticamente ao finalizar a venda</label></div>
+    <div><label><input id="impressaoCodigo" type="checkbox" style="width:auto;margin-right:8px" checked onchange="salvarConfigImpressao()"> Imprimir código de barras da venda</label></div>
+    <div class="acoes"><button onclick="salvarConfigImpressao()">💾 Salvar configurações</button><button class="secundario" onclick="testarImpressaoCupom()">🖨️ Testar impressão</button><button class="secundario" onclick="restaurarConfigImpressao()">Restaurar padrão</button></div>
+    <div id="statusConfigImpressao" class="aviso">Configurações de impressão carregadas.</div>
+    <p class="pequeno">A impressão automática depende da permissão do navegador e da impressora configurada no computador.</p>
+  </div>
+</section>
+
 <section id="backup" class="pagina oculto">
   <div class="card">
     <h2>💾 Backup e Restauração</h2>
@@ -805,6 +824,7 @@ function carregarDados(silencioso=false){
     status.className='status-online';
     status.textContent='● Modo local • '+produtos.length+' produto(s) • dados salvos neste aparelho';
     renderizarTudo();
+carregarConfigImpressao();
     return true;
   }catch(e){
     console.error(e);
@@ -1459,6 +1479,14 @@ function renderizarCarrinho(){
   requestAnimationFrame(()=>{if(el)el.scrollTop=el.scrollHeight;});
 }
 
+const CHAVE_CONFIG_IMPRESSAO='wil_ven_web_002_config_impressao_v1';
+const CONFIG_IMPRESSAO_PADRAO={largura:'58',fonte:'11',margem:'3',negrito:'forte',auto:false,codigo:true};
+function obterConfigImpressao(){try{return {...CONFIG_IMPRESSAO_PADRAO,...JSON.parse(localStorage.getItem(CHAVE_CONFIG_IMPRESSAO)||'{}')};}catch(e){return {...CONFIG_IMPRESSAO_PADRAO};}}
+function carregarConfigImpressao(){const c=obterConfigImpressao();const set=(id,v)=>{const e=document.getElementById(id);if(e)e.type==='checkbox'?e.checked=!!v:e.value=String(v);};set('impressaoLargura',c.largura);set('impressaoFonte',c.fonte);set('impressaoMargem',c.margem);set('impressaoNegrito',c.negrito);set('impressaoAuto',c.auto);set('impressaoCodigo',c.codigo);}
+function salvarConfigImpressao(){const c={largura:document.getElementById('impressaoLargura').value,fonte:document.getElementById('impressaoFonte').value,margem:document.getElementById('impressaoMargem').value,negrito:document.getElementById('impressaoNegrito').value,auto:document.getElementById('impressaoAuto').checked,codigo:document.getElementById('impressaoCodigo').checked};localStorage.setItem(CHAVE_CONFIG_IMPRESSAO,JSON.stringify(c));const st=document.getElementById('statusConfigImpressao');if(st)st.textContent='✓ Configurações de impressão salvas neste navegador.';return c;}
+function restaurarConfigImpressao(){localStorage.setItem(CHAVE_CONFIG_IMPRESSAO,JSON.stringify(CONFIG_IMPRESSAO_PADRAO));carregarConfigImpressao();const st=document.getElementById('statusConfigImpressao');if(st)st.textContent='Configurações padrão restauradas.';}
+function testarImpressaoCupom(){if(!vendas.length){mostrarMensagem('Registre uma venda para testar o cupom.','erro');return;}imprimirCupomVenda(vendas[0].id);}
+
 /* =========================================================
    REGISTRAR VENDA
    ========================================================= */
@@ -1506,6 +1534,7 @@ function registrarVenda(){
   atualizarPagamento();
   renderizarTudo();
   publicarRascunhoVenda('finalizada');
+  if(obterConfigImpressao().auto){imprimirCupomVenda(novaVenda.id); }
   document.getElementById('produtoVenda').focus();
 }
 
@@ -1744,6 +1773,7 @@ function imprimirEtiquetasCompras(){
    TELAS E RELATÓRIOS
    ========================================================= */
 function mostrar(id){
+  if(id==='configImpressao')carregarConfigImpressao();
   document.querySelectorAll('.pagina').forEach(x=>x.classList.add('oculto'));
   const pagina=document.getElementById(id);
   if(pagina) pagina.classList.remove('oculto');
@@ -2022,17 +2052,20 @@ function imprimirCupomVenda(id){
   if(!v){mostrarMensagem('Venda não encontrada.','erro');return;}
   const win=window.open('','_blank','width=420,height=760');
   if(!win){alert('O navegador bloqueou a impressão. Permita pop-ups para este sistema.');return;}
+  const cfg=obterConfigImpressao();
+  const largura=cfg.largura==='80'?80:58;
   const itens=obterItensVenda(v);
-  const linhas=itens.map(i=>`<tr><td class="produto">${esc(i.nome)}</td><td class="q">${numero(i.quantidade)}</td><td class="v">${moeda(numero(i.preco)*numero(i.quantidade))}</td></tr>`).join('');
+  const linhas=itens.map(i=>`<tr><td class="produto"><strong>${esc(i.nome)}</strong><small class="detalhe">${numero(i.quantidade)} × ${moeda(i.preco)}</small></td><td class="q">${numero(i.quantidade)}</td><td class="v">${moeda(numero(i.preco)*numero(i.quantidade))}</td></tr>`).join('');
   const desconto=numero(v.desconto);
   const forma=esc(v.texto_pagamento||v.forma_pagamento||v.pagamento||'-');
   const numeroVenda=String(v.numero??'').trim();
   win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cupom ${esc(numeroVenda)}</title>
   <style>
-  @page{size:58mm auto;margin:0}
+  @page{size:${largura}mm auto;margin:0}
   *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  html,body{width:58mm;margin:0;padding:0;background:#fff;color:#000}
-  body{font-family:Arial,Helvetica,sans-serif;width:52mm;margin:0 auto;padding:3mm 0 4mm;font-size:10px;line-height:1.3}
+  html,body{width:${largura}mm;margin:0;padding:0;background:#fff!important;color:#000!important}
+  body{font-family:Arial,Helvetica,sans-serif;width:${largura-6}mm;margin:0 auto;padding:${cfg.margem}mm 0 4mm;font-size:${Number(cfg.fonte)||11}px;line-height:1.35;font-weight:${cfg.negrito==='forte'?700:500};color:#000!important}
+  body,table,th,td,strong,b,small,div,p{color:#000!important;opacity:1!important;text-shadow:none!important}
   .cabecalho{text-align:center;padding:0 0 7px;margin-bottom:7px;border-bottom:1px solid #000}
   .marca{font-size:15px;font-weight:800;letter-spacing:.5px;margin:0 0 2px}
   .sub{font-size:9px;font-weight:600;letter-spacing:.7px;margin:0}
@@ -2042,15 +2075,17 @@ function imprimirCupomVenda(id){
   thead th{font-size:9px;text-align:left;border-bottom:1px solid #000;padding:4px 0}
   td{padding:4px 0;vertical-align:top;border-bottom:1px dotted #999}
   .produto{width:auto;overflow-wrap:anywhere;padding-right:3px}
-  .q{width:25px;text-align:center}
-  .v{width:62px;text-align:right;white-space:nowrap}
+  .q{width:25px;text-align:center;font-weight:800}
+  .v{width:${largura===80?76:62}px;text-align:right;white-space:nowrap;font-weight:900}
+  .detalhe{display:block;font-size:${Math.max(9,(Number(cfg.fonte)||11)-1)}px;font-weight:700;color:#000!important;margin-top:2px}
   .totais{border-top:1px solid #000;margin-top:6px;padding-top:5px}
   .desconto{display:flex;justify-content:space-between;font-size:10px;margin:2px 0}
   .total{font-size:16px;font-weight:800;text-align:right;margin-top:5px}
   .pagamento{font-size:10px;margin-top:6px}
   .nf{font-weight:800;text-align:center;border:1px solid #000;padding:4px;margin-top:9px;font-size:10px}
-  .barcode-area{text-align:center;margin:10px 0 3px;padding-top:7px;border-top:1px solid #000}
-  #codigoVenda{display:block;width:46mm;height:15mm;margin:0 auto}
+  .barcode-area{display:block;width:100%;max-width:100%;overflow:visible;text-align:center;margin:10px 0 3px;padding:7px 0 0;border-top:1px solid #000;break-inside:avoid}
+  #codigoVenda{display:${cfg.codigo?'block':'none'};width:100%;max-width:${largura===58?46:68}mm;height:auto;max-height:14mm;margin:0 auto;overflow:visible}
+  #codigoVenda svg{max-width:100%}
   .numero-codigo{font-size:9px;letter-spacing:1px;font-weight:700;margin-top:2px}
   .rodape{text-align:center;font-size:9px;margin-top:7px;line-height:1.35}
   @media print{button{display:none!important}body{margin:0 auto}}
@@ -2061,14 +2096,15 @@ function imprimirCupomVenda(id){
   <div class="totais">${desconto>0?`<div class="desconto"><span>Desconto</span><b>${moeda(desconto)}</b></div>`:''}<div class="total">TOTAL: ${moeda(v.total)}</div></div>
   <div class="pagamento">Pagamento: ${forma}</div>
   <div class="nf">SEM VALOR FISCAL</div>
-  <div class="barcode-area"><svg id="codigoVenda"></svg><div class="numero-codigo">VENDA Nº ${esc(numeroVenda)}</div></div>
+  ${cfg.codigo?`<div class="barcode-area"><svg id="codigoVenda"></svg><div class="numero-codigo">VENDA Nº ${esc(numeroVenda)}</div></div>`:''}
   <div class="rodape">Este comprovante não substitui documento fiscal.<br>Obrigado pela preferência!</div>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
   <script>
   window.onload=function(){
     try{
       if(!window.JsBarcode)throw new Error('Biblioteca de código de barras indisponível.');
-      JsBarcode('#codigoVenda',${JSON.stringify(numeroVenda)},{format:'CODE128',displayValue:false,width:2,height:48,margin:0,lineColor:'#000',background:'#fff'});
+      JsBarcode('#codigoVenda',${JSON.stringify(numeroVenda)},{format:'CODE128',displayValue:false,width:${largura===58?1:1.35},height:42,margin:2,marginLeft:2,marginRight:2,marginTop:1,marginBottom:1,lineColor:'#000',background:'#fff'});
+      var svg=document.getElementById('codigoVenda');if(svg){svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.maxWidth='100%';svg.style.height='auto';}
       setTimeout(function(){window.focus();window.print();},350);
     }catch(e){document.getElementById('codigoVenda').outerHTML='<p style="font-size:9px">Código de barras indisponível. Número da venda: ${esc(numeroVenda)}</p>';setTimeout(function(){window.focus();window.print();},350);}
   };
